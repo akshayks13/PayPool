@@ -6,7 +6,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Badge } from "@/components/commerce-workspace";
 import { ZoneMap } from "@/components/zone-map";
 import { OfferComparison } from "@/components/offer-comparison";
-import { money, type Product, type Zone } from "@/lib/commerce";
+import { deliveryDate, money, type Product, type Zone } from "@/lib/commerce";
 import { request } from "@/lib/http";
 import type { Role } from "@/lib/roles";
 import type { FeatureProps, Features, Offer, Vehicle } from "@/lib/features";
@@ -370,9 +370,16 @@ function Negotiations({ data, features, act, busy, role }: FullProps) {
 }
 
 function StandingOrders({ data, features, act, busy }: FullProps) {
-  const [product, setProduct] = useState(data.products[0]?.id ?? "");
-  const item = data.products.find((p) => p.id === product);
-  const tomorrow = new Date(Date.now() + 86400000).toISOString().slice(0, 10);
+  const activeProducts = data.products.filter((p) => p.active !== false);
+  const [product, setProduct] = useState(activeProducts[0]?.id ?? "");
+  const item =
+    activeProducts.find((p) => p.id === product) ?? activeProducts[0];
+  const zones = data.zones.filter(
+    (z) => z.seller_id === item?.seller_id && z.currency === item?.currency,
+  );
+  const [zoneId, setZoneId] = useState("");
+  const zone = zones.find((area) => area.id === zoneId) ?? zones[0];
+  const tomorrow = deliveryDate(1, zone?.timezone);
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const f = new FormData(e.currentTarget);
@@ -383,7 +390,7 @@ function StandingOrders({ data, features, act, busy }: FullProps) {
         lookahead_days: Number(f.get("lookahead")),
         end_date: f.get("end") || null,
         request: {
-          product_id: product,
+          product_id: item?.id,
           zone_id: f.get("zone"),
           dispatch_date: f.get("date"),
           quantity_min: Number(f.get("min")),
@@ -433,8 +440,11 @@ function StandingOrders({ data, features, act, busy }: FullProps) {
             Product
             <select
               className="field"
-              value={product}
-              onChange={(e) => setProduct(e.target.value)}
+              value={item?.id ?? ""}
+              onChange={(e) => {
+                setProduct(e.target.value);
+                setZoneId("");
+              }}
             >
               {data.products
                 .filter((p) => p.active !== false)
@@ -447,18 +457,18 @@ function StandingOrders({ data, features, act, busy }: FullProps) {
           </label>
           <label className="label">
             Delivery area
-            <select className="field" name="zone">
-              {data.zones
-                .filter(
-                  (z) =>
-                    z.seller_id === item?.seller_id &&
-                    z.currency === item?.currency,
-                )
-                .map((z) => (
-                  <option value={z.id} key={z.id}>
-                    {z.name}
-                  </option>
-                ))}
+            <select
+              className="field"
+              name="zone"
+              value={zone?.id ?? ""}
+              onChange={(e) => setZoneId(e.target.value)}
+              required
+            >
+              {zones.map((z) => (
+                <option value={z.id} key={z.id}>
+                  {z.name}
+                </option>
+              ))}
             </select>
           </label>
           {[
@@ -479,7 +489,7 @@ function StandingOrders({ data, features, act, busy }: FullProps) {
                 className="field"
                 type="number"
                 step={name === "ceiling" ? "0.01" : "1"}
-                min={name === "lookahead" ? 0 : 1}
+                min={name === "ceiling" ? 0.01 : name === "lookahead" ? 0 : 1}
                 defaultValue={value}
                 required
               />
@@ -492,6 +502,7 @@ function StandingOrders({ data, features, act, busy }: FullProps) {
               type="date"
               className="field"
               defaultValue={tomorrow}
+              min={deliveryDate(0, zone?.timezone)}
               required
             />
           </label>
@@ -501,7 +512,7 @@ function StandingOrders({ data, features, act, busy }: FullProps) {
           </label>
           <button
             className="btn-primary md:col-span-3"
-            disabled={busy || !item}
+            disabled={busy || !item || !zone}
           >
             Save recurring instruction
           </button>
@@ -1075,7 +1086,7 @@ function AgentAccess({ features, act, busy }: FullProps) {
   );
 }
 
-function SystemOperations({ features, act, busy }: FullProps) {
+function SystemOperations({ features, act, busy, section }: FullProps) {
   const query = useQuery({
     queryKey: ["system-health"],
     queryFn: () =>
@@ -1102,60 +1113,71 @@ function SystemOperations({ features, act, busy }: FullProps) {
       </p>
     );
   const data = query.data;
+  const pendingJobs = features.jobs.filter((job) => job.status !== "DELIVERED");
   return (
     <div className="space-y-5">
-      <section className="card">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h3 className="font-bold">Worker & durable events</h3>
-            <p className="mt-2 text-sm text-slate-500">
-              Last heartbeat:{" "}
-              {data.worker
-                ? new Date(data.worker.last_tick).toLocaleString()
-                : "No worker heartbeat yet"}
-            </p>
+      {section === "jobs" && (
+        <section className="card">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h3 className="font-bold">Worker & durable events</h3>
+              <p className="mt-2 text-sm text-slate-500">
+                Last heartbeat:{" "}
+                {data.worker
+                  ? new Date(data.worker.last_tick).toLocaleString()
+                  : "No worker heartbeat yet"}
+              </p>
+            </div>
+            <button
+              className="btn-primary"
+              disabled={busy}
+              onClick={() => act("/api/v1/admin/worker/tick").catch(() => {})}
+            >
+              Run pending jobs
+            </button>
           </div>
-          <button
-            className="btn-primary"
-            disabled={busy}
-            onClick={() => act("/api/v1/admin/worker/tick").catch(() => {})}
-          >
-            Run pending jobs
-          </button>
-        </div>
-        <div className="mt-4 grid grid-cols-2 gap-3 md:grid-cols-4">
-          {Object.entries(data.queue).map(([state, count]) => (
-            <div className="rounded-xl bg-slate-50 p-4" key={state}>
-              <p className="text-xs text-slate-500">
-                {state.replaceAll("_", " ")}
-              </p>
-              <b className="mt-2 block text-2xl">{count}</b>
-            </div>
-          ))}
-        </div>
-      </section>
-      <section className="card">
-        <h3 className="font-bold">Integration configuration</h3>
-        <p className="mt-2 text-xs text-slate-500">
-          Configuration flags do not certify external account eligibility or a
-          successful live transaction.
-        </p>
-        <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {Object.entries(data.capabilities).map(([name, enabled]) => (
-            <div className="rounded-xl bg-slate-50 p-4 text-sm" key={name}>
-              <b>{name.replaceAll("_", " ")}</b>
-              <p className="mt-1 text-slate-500">
-                {enabled ? "Configured / enabled" : "Disabled / not configured"}
-              </p>
-            </div>
-          ))}
-        </div>
-      </section>
-      <section className="card">
-        <h3 className="font-bold">Failed or pending events</h3>
-        {features.jobs
-          .filter((j) => j.status !== "DELIVERED")
-          .map((j) => (
+          <div className="mt-4 grid grid-cols-2 gap-3 md:grid-cols-4">
+            {Object.entries(data.queue).map(([state, count]) => (
+              <div className="rounded-xl bg-slate-50 p-4" key={state}>
+                <p className="text-xs text-slate-500">
+                  {state.replaceAll("_", " ")}
+                </p>
+                <b className="mt-2 block text-2xl">{count}</b>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+      {section === "environment" && (
+        <section className="card">
+          <h3 className="font-bold">Integration configuration</h3>
+          <p className="mt-2 text-xs text-slate-500">
+            Configuration flags do not certify external account eligibility or a
+            successful live transaction.
+          </p>
+          <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {Object.entries(data.capabilities).map(([name, enabled]) => (
+              <div className="rounded-xl bg-slate-50 p-4 text-sm" key={name}>
+                <b>{name.replaceAll("_", " ")}</b>
+                <p className="mt-1 text-slate-500">
+                  {enabled
+                    ? "Configured / enabled"
+                    : "Disabled / not configured"}
+                </p>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+      {section === "jobs" && (
+        <section className="card">
+          <h3 className="font-bold">Failed or pending events</h3>
+          {!pendingJobs.length && (
+            <p className="mt-4 text-sm text-slate-500">
+              All events have been delivered.
+            </p>
+          )}
+          {pendingJobs.map((j) => (
             <div
               className="flex flex-wrap items-center justify-between gap-3 border-b py-3 text-sm"
               key={j.id}
@@ -1180,26 +1202,50 @@ function SystemOperations({ features, act, busy }: FullProps) {
               )}
             </div>
           ))}
-      </section>
-      <section className="card">
-        <h3 className="font-bold">Payment activity ledger</h3>
-        {data.ledger.map((e) => (
-          <div
-            className="flex flex-wrap justify-between gap-2 border-b py-3 text-sm"
-            key={e.id}
-          >
-            <div>
-              <b>{e.action.replaceAll("_", " ")}</b>
-              <p className="mt-1 text-xs text-slate-500">
-                {new Date(e.at).toLocaleString()}
-              </p>
+        </section>
+      )}
+      {section === "integrations" && (
+        <>
+          <section className="card">
+            <h3 className="font-bold">Payment states</h3>
+            <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+              {Object.entries(data.payment_states).map(([state, count]) => (
+                <div key={state} className="rounded-xl bg-slate-50 p-4">
+                  <Badge value={state} />
+                  <p className="mt-3 text-2xl font-bold text-ink">{count}</p>
+                </div>
+              ))}
             </div>
-            <span>
-              {money(e.total_minor, e.currency)} · {e.payment_status}
-            </span>
-          </div>
-        ))}
-      </section>
+            {!Object.keys(data.payment_states).length && (
+              <p className="mt-3 text-sm text-slate-500">No payments yet.</p>
+            )}
+          </section>
+          <section className="card">
+            <h3 className="font-bold">Payment activity ledger</h3>
+            {!data.ledger.length && (
+              <p className="mt-4 text-sm text-slate-500">
+                No payment activity yet.
+              </p>
+            )}
+            {data.ledger.map((e) => (
+              <div
+                className="flex flex-wrap justify-between gap-2 border-b py-3 text-sm"
+                key={e.id}
+              >
+                <div>
+                  <b>{e.action.replaceAll("_", " ")}</b>
+                  <p className="mt-1 text-xs text-slate-500">
+                    {new Date(e.at).toLocaleString()}
+                  </p>
+                </div>
+                <span>
+                  {money(e.total_minor, e.currency)} · {e.payment_status}
+                </span>
+              </div>
+            ))}
+          </section>
+        </>
+      )}
     </div>
   );
 }

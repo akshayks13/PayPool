@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/assets/paypool-logo.png" alt="PayPool — interlocking teal and blue P emblem and wordmark" width="560" />
+  <img src="frontend/public/paypool-logo.png" alt="PayPool — interlocking teal and blue P emblem and wordmark" width="560" />
 </p>
 
 <p align="center"><strong>Collective buying power. Individual payment control.</strong></p>
@@ -13,15 +13,151 @@ Each buyer keeps a hard delivered-price limit, approves an exact allocation and
 authorizes their own purchase. If someone leaves, PayPool releases old commitments
 and requires fresh consent for revised terms.
 
+## Product screenshots
+
+Captured from the current app using fictional demo businesses and simulated payments. Select an image for its full resolution.
+
+| Retailer dashboard | AI buying assistant |
+| --- | --- |
+| [![Retailer dashboard](docs/screenshots/retailer-home.png)](docs/screenshots/retailer-home.png) | [![AI buying assistant](docs/screenshots/retailer-procurement.png)](docs/screenshots/retailer-procurement.png) |
+
+| Shared orders | Driver route |
+| --- | --- |
+| [![Shared orders](docs/screenshots/seller-pools.png)](docs/screenshots/seller-pools.png) | [![Delivery route](docs/screenshots/driver-home.png)](docs/screenshots/driver-home.png) |
+
+| Operations overview | Landing page |
+| --- | --- |
+| [![Operations overview](docs/screenshots/admin-home.png)](docs/screenshots/admin-home.png) | [![Landing page](docs/screenshots/landing.png)](docs/screenshots/landing.png) |
+
+<details>
+<summary>Public pages (4 screens)</summary>
+
+| Sign in | Create account |
+| --- | --- |
+| [![Sign in](docs/screenshots/sign-in.png)](docs/screenshots/sign-in.png) | [![Create account](docs/screenshots/sign-up.png)](docs/screenshots/sign-up.png) |
+
+**Account onboarding**
+
+[![Account onboarding](docs/screenshots/onboarding.png)](docs/screenshots/onboarding.png)
+
+</details>
+
+<details>
+<summary>Retailer workspace (12 screens)</summary>
+
+| Product discovery | Buying list |
+| --- | --- |
+| [![Product discovery](docs/screenshots/retailer-catalog.png)](docs/screenshots/retailer-catalog.png) | [![Buying list](docs/screenshots/retailer-requests.png)](docs/screenshots/retailer-requests.png) |
+
+| Recurring orders | Prices and offers |
+| --- | --- |
+| [![Recurring orders](docs/screenshots/retailer-standing-orders.png)](docs/screenshots/retailer-standing-orders.png) | [![Prices and offers](docs/screenshots/retailer-offers.png)](docs/screenshots/retailer-offers.png) |
+
+| Shared delivery | My orders |
+| --- | --- |
+| [![Shared delivery](docs/screenshots/retailer-pools.png)](docs/screenshots/retailer-pools.png) | [![My orders](docs/screenshots/retailer-orders.png)](docs/screenshots/retailer-orders.png) |
+
+| Bills and receipts | Messages |
+| --- | --- |
+| [![Bills and receipts](docs/screenshots/retailer-receipts.png)](docs/screenshots/retailer-receipts.png) | [![Messages](docs/screenshots/retailer-notifications.png)](docs/screenshots/retailer-notifications.png) |
+
+| Agent access | Shop profile |
+| --- | --- |
+| [![Agent access](docs/screenshots/retailer-agent-access.png)](docs/screenshots/retailer-agent-access.png) | [![Shop profile](docs/screenshots/retailer-settings.png)](docs/screenshots/retailer-settings.png) |
+
+</details>
+
+<details>
+<summary>Supplier workspace (14 screens)</summary>
+
+| Supplier dashboard | Product catalog |
+| --- | --- |
+| [![Supplier dashboard](docs/screenshots/seller-home.png)](docs/screenshots/seller-home.png) | [![Product catalog](docs/screenshots/seller-catalog.png)](docs/screenshots/seller-catalog.png) |
+
+| Product sheet import | External product feed |
+| --- | --- |
+| [![Product sheet import](docs/screenshots/seller-upload-products.png)](docs/screenshots/seller-upload-products.png) | [![External product feed](docs/screenshots/seller-product-feed.png)](docs/screenshots/seller-product-feed.png) |
+
+| Stock | Volume pricing |
+| --- | --- |
+| [![Stock](docs/screenshots/seller-inventory.png)](docs/screenshots/seller-inventory.png) | [![Volume pricing](docs/screenshots/seller-pricing.png)](docs/screenshots/seller-pricing.png) |
+
+| Buyer requests | Delivery zones |
+| --- | --- |
+| [![Buyer requests](docs/screenshots/seller-offers.png)](docs/screenshots/seller-offers.png) | [![Delivery zones](docs/screenshots/seller-service-areas.png)](docs/screenshots/seller-service-areas.png) |
+
+| Fleet | Dispatch |
+| --- | --- |
+| [![Fleet](docs/screenshots/seller-fleet.png)](docs/screenshots/seller-fleet.png) | [![Dispatch](docs/screenshots/seller-dispatch.png)](docs/screenshots/seller-dispatch.png) |
+
+| Supplier orders | Messages |
+| --- | --- |
+| [![Supplier orders](docs/screenshots/seller-orders.png)](docs/screenshots/seller-orders.png) | [![Messages](docs/screenshots/seller-notifications.png)](docs/screenshots/seller-notifications.png) |
+
+**Business profile**
+
+[![Business profile](docs/screenshots/seller-settings.png)](docs/screenshots/seller-settings.png)
+
+</details>
+
+<details>
+<summary>Driver workspace (7 screens)</summary>
+
+| Assigned stops | Proof of delivery |
+| --- | --- |
+| [![Assigned stops](docs/screenshots/driver-stops.png)](docs/screenshots/driver-stops.png) | [![Proof of delivery](docs/screenshots/driver-pod.png)](docs/screenshots/driver-pod.png) |
+
+| Delivery exceptions | Completed deliveries |
+| --- | --- |
+| [![Delivery exceptions](docs/screenshots/driver-exceptions.png)](docs/screenshots/driver-exceptions.png) | [![Completed deliveries](docs/screenshots/driver-completed.png)](docs/screenshots/driver-completed.png) |
+
+| Messages | Driver profile |
+| --- | --- |
+| [![Messages](docs/screenshots/driver-notifications.png)](docs/screenshots/driver-notifications.png) | [![Driver profile](docs/screenshots/driver-profile.png)](docs/screenshots/driver-profile.png) |
+
+</details>
+
+<details>
+<summary>Operations workspace (10 screens)</summary>
+
+| Users and roles | Seller verification |
+| --- | --- |
+| [![Users and roles](docs/screenshots/admin-users.png)](docs/screenshots/admin-users.png) | [![Seller verification](docs/screenshots/admin-seller-verification.png)](docs/screenshots/admin-seller-verification.png) |
+
+| Orders and pools | Payment health |
+| --- | --- |
+| [![Orders and pools](docs/screenshots/admin-operations.png)](docs/screenshots/admin-operations.png) | [![Payment health](docs/screenshots/admin-integrations.png)](docs/screenshots/admin-integrations.png) |
+
+| Exceptions and support | Audit log |
+| --- | --- |
+| [![Exceptions and support](docs/screenshots/admin-exceptions.png)](docs/screenshots/admin-exceptions.png) | [![Audit log](docs/screenshots/admin-audit.png)](docs/screenshots/admin-audit.png) |
+
+| Jobs and reconciliation | Environment status |
+| --- | --- |
+| [![Jobs and reconciliation](docs/screenshots/admin-jobs.png)](docs/screenshots/admin-jobs.png) | [![Environment status](docs/screenshots/admin-environment.png)](docs/screenshots/admin-environment.png) |
+
+**Messages**
+
+[![Messages](docs/screenshots/admin-notifications.png)](docs/screenshots/admin-notifications.png)
+
+</details>
+
+<details>
+<summary>Mobile layout (2 screens)</summary>
+
+<p align="center">
+  <img src="docs/screenshots/mobile-retailer.png" alt="Mobile retailer dashboard" width="290" />
+  <img src="docs/screenshots/mobile-navigation.png" alt="Responsive navigation drawer" width="290" />
+</p>
+
+</details>
+
 ## System flow
 
-[![PayPool end-to-end flow: buying, agents, PayPal, delivery and reconciliation](docs/assets/paypool-system-flow.svg)](docs/assets/paypool-system-flow.png)
+![PayPool end-to-end flow: buying, agents, PayPal, delivery and reconciliation](docs/assets/paypool-system-flow.svg)
 
 Follow the arrows across the first row, back across the second, and forward
 through delivery and settlement. Dashed arrows show AI, data and recovery paths.
-
-[Full-resolution flow diagram](docs/assets/paypool-system-flow.png) ·
-[Editable flow SVG](docs/assets/paypool-system-flow.svg)
 
 ## System architecture
 
@@ -30,11 +166,13 @@ to AI-assisted negotiation, deterministic group purchasing, individual PayPal
 payments and delivery reconciliation. Each buyer controls their own approval;
 the platform coordinates the agreement and its lifecycle.
 
-[![PayPool full system architecture: portals, agents, procurement, PayPal APIs, delivery and durable services](docs/assets/paypool-architecture.svg)](docs/assets/paypool-architecture.png)
+![PayPool full system architecture: portals, agents, procurement, PayPal APIs, delivery and durable services](docs/assets/paypool-architecture.svg)
 
-[Full-resolution diagram](docs/assets/paypool-architecture.png) ·
-[Editable SVG](docs/assets/paypool-architecture.svg) ·
 [Architecture details](docs/architecture.md)
+
+## Buyer protection
+
+![Buyer consent, payment authorization and withdrawal recovery](docs/assets/paypool-buyer-protection.svg)
 
 ## Start the app
 
@@ -86,14 +224,14 @@ Use separate browser profiles for multiple roles. Businesses, USD prices and
 coordinates are fictional demo fixtures. Local walkthroughs simulate payments;
 the hosted demo uses PayPal Sandbox. Neither moves real money.
 
-On the hosted demo, judges can select these accounts or choose **Create an
+On the hosted demo, visitors can select these accounts or choose **Create an
 account** on the sign-in page for a new retailer workspace. Supplier access
-requires an application and administrator approval. Labelled judge examples
+requires an application and administrator approval. Labelled demo examples
 include a three-shop group ready to optimize and a two-shop cleared quote.
 Fresh examples are prepared daily without fabricating payments or deliveries.
 Render may take about a minute to wake after inactivity.
 
-## Judge walkthrough and PayPal testing
+## Demo walkthrough and PayPal testing
 
 Open **https://paypool-ai.vercel.app**. No installation or API keys are needed
 to try the hosted app. Use the demo accounts above, or create a retailer account.
@@ -110,8 +248,7 @@ to try the hosted app. Use the demo accounts above, or create a retailer account
    account to inspect worker health, audit history and payment operations.
 
 **The PayPool demo login and PayPal sandbox login are separate accounts.**
-Use the Personal sandbox buyer credentials supplied privately in the Devpost
-testing instructions, or your own Personal sandbox account. Do not use a real
+Use your own Personal PayPal sandbox buyer account. Do not use a real
 PayPal account or the receiving Business sandbox account to approve its own purchase.
 Sandbox credentials and API secrets are not published in this repository.
 
@@ -215,14 +352,13 @@ Images are authenticated, limited to PNG/JPEG/WebP up to 2 MB and 16 megapixels,
 normalized to at most 2048 px, stripped of embedded metadata and stored in SQL.
 There is a 100-image limit per account. Internal images are not published in feeds.
 
-## Project notes
+## Documentation
 
 - [Current scope and remaining setup](docs/STATUS.md)
 - [Architecture](docs/architecture.md)
 - [PayPal payment flow and verification](docs/payments.md)
 - [Demo walkthrough](docs/demo.md)
-- [Submission description and video plan](docs/hackathon-submission.md)
+- [Project brief (PDF, November 2026)](docs/PayPool-Project-Brief.pdf)
 - [External-agent interface](docs/acp.md)
 
-Historical prompts, audits and prototype screens were removed from the current
-tree; Git retains their history. Keep submissions aligned with the actual build.
+The project brief records the original November 2026 submission. The screenshots above show the current interface.

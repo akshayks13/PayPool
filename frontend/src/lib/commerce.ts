@@ -183,3 +183,24 @@ export const money = (value: number, currency = "USD") =>
   new Intl.NumberFormat("en-US", { style: "currency", currency }).format(
     value / 100,
   );
+
+/** Calendar date in the delivery area's time zone, with calendar-day offsets. */
+export function deliveryDate(
+  days = 0,
+  timezone = "Asia/Kolkata",
+  now = new Date(),
+) {
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone: timezone,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).formatToParts(now);
+  const value = (name: string) =>
+    Number(parts.find((part) => part.type === name)?.value);
+  return new Date(
+    Date.UTC(value("year"), value("month") - 1, value("day") + days),
+  )
+    .toISOString()
+    .slice(0, 10);
+}

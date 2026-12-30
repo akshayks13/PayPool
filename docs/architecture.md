@@ -4,16 +4,12 @@
 
 ![PayPool buying, payment and delivery flow](assets/paypool-system-flow.svg)
 
-[Full-resolution PNG](assets/paypool-system-flow.png) · [Editable SVG](assets/paypool-system-flow.svg)
-
 Solid arrows trace the business and payment journey; dashed arrows connect AI,
 durable data, background jobs and the renewed-consent recovery path.
 
 ## Component overview
 
 ![PayPool complete system architecture](assets/paypool-architecture.svg)
-
-[Full-resolution PNG](assets/paypool-architecture.png) · [Editable SVG](assets/paypool-architecture.svg)
 
 The overview shows the complete integration design, including PayPal REST APIs,
 individual buyer authorization, capture, void, refund and verified webhook events.

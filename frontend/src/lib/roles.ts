@@ -48,6 +48,7 @@ export const navByRole: Record<
     { label: "Proof of delivery", segment: "pod" },
     { label: "Delivery exceptions", segment: "exceptions" },
     { label: "Completed deliveries", segment: "completed" },
+    { label: "Messages", segment: "notifications" },
     { label: "Profile", segment: "profile" },
   ],
   ADMIN: [
@@ -60,5 +61,6 @@ export const navByRole: Record<
     { label: "Audit log", segment: "audit" },
     { label: "Jobs & reconciliation", segment: "jobs" },
     { label: "Environment status", segment: "environment" },
+    { label: "Messages", segment: "notifications" },
   ],
 };

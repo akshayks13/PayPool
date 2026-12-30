@@ -14,7 +14,7 @@ type Config = {
   accounts: { id: string; email: string; name: string; roles: string[] }[];
 };
 export default function LoginPage() {
-  const { signIn } = useSession();
+  const { signIn, loading } = useSession();
   const router = useRouter();
   const [config, setConfig] = useState<Config | null>(null);
   const [email, setEmail] = useState("");
@@ -26,7 +26,7 @@ export default function LoginPage() {
       .then(setConfig)
       .catch(() =>
         setError(
-          "Cannot reach the backend. Start FastAPI on port 8000 and retry.",
+          "PayPool is temporarily unavailable. Refresh the page and try again.",
         ),
       );
   }, []);
@@ -62,7 +62,7 @@ export default function LoginPage() {
             Bring your demand together, see every delivery charge, and approve
             only an order that fits your limit.
           </p>
-          <div className="mt-8 grid grid-cols-3 gap-3">
+          <div className="mt-8 grid grid-cols-1 gap-3 sm:grid-cols-3">
             {["Buyer control", "Shared freight", "Verified receipts"].map(
               (t) => (
                 <div
@@ -82,7 +82,7 @@ export default function LoginPage() {
           </p>
           {config?.demo_mode && (
             <div className="mt-5 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
-              <b>Hackathon demo environment</b>
+              <b>PayPool demo environment</b>
               <p className="mt-1">
                 Fictional businesses and supplier prices.{" "}
                 {config.payment_provider === "demo"
@@ -139,7 +139,10 @@ export default function LoginPage() {
                 {error}
               </p>
             )}
-            <button className="btn-primary w-full" disabled={busy || !config}>
+            <button
+              className="btn-primary w-full"
+              disabled={busy || loading || !config}
+            >
               {busy ? "Signing in…" : "Sign in"}
             </button>
           </form>

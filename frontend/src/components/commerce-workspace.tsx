@@ -5,7 +5,6 @@ import { FormEvent, ReactNode, useEffect, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   CheckCircle2,
-  Clock3,
   Package,
   RefreshCw,
   ShieldCheck,
@@ -16,6 +15,7 @@ import { useSession } from "@/components/providers";
 import { request } from "@/lib/http";
 import {
   money,
+  deliveryDate,
   type Allocation,
   type Audit,
   type BuyingRequest,
@@ -74,9 +74,13 @@ function Metric({
     <div className="card">
       <div className="flex justify-between text-sm text-slate-500">
         {title}
-        <span className="text-blue-600">{icon}</span>
+        <span className="grid h-9 w-9 place-items-center rounded-xl bg-blue-50 text-blue-700">
+          {icon}
+        </span>
       </div>
-      <div className="mt-3 text-3xl font-black text-ink">{value}</div>
+      <div className="mt-3 text-3xl font-bold tabular-nums text-ink">
+        {value}
+      </div>
     </div>
   );
 }
@@ -137,7 +141,7 @@ export function CommerceWorkspace({
     }
   }, [user]); // Payment operation is independently idempotent on the server.
   if (query.isLoading) return <Empty text="Loading your buying workspace…" />;
-  if (query.error || !query.data)
+  if (!query.data)
     return (
       <div className="card text-red-800">
         {query.error instanceof Error
@@ -167,8 +171,14 @@ export function CommerceWorkspace({
     content = <PlatformFeatures {...common} role={role} section={section} />;
   else if (section === "procurement")
     content = <ConnectedCopilot {...common} />;
-  else if (["catalog", "inventory", "pricing"].includes(section))
-    content = <Catalog {...common} seller={role === "SELLER"} />;
+  else if (["catalog", "pricing"].includes(section))
+    content = (
+      <Catalog
+        {...common}
+        seller={role === "SELLER"}
+        pricingOnly={section === "pricing"}
+      />
+    );
   else if (section === "upload-products") content = <ImportSheet {...common} />;
   else if (["pools", "operations", "dispatch"].includes(section))
     content = (
@@ -184,7 +194,7 @@ export function CommerceWorkspace({
         role={role}
       />
     );
-  else if (["requests", "offers"].includes(section))
+  else if (section === "requests")
     content = <Requests {...common} seller={role === "SELLER"} />;
   else if (
     ["orders", "stops", "pod", "exceptions", "completed"].includes(section) ||
@@ -193,6 +203,7 @@ export function CommerceWorkspace({
     content = (
       <Orders
         {...common}
+        section={section}
         data={{
           ...data,
           orders:
@@ -206,14 +217,22 @@ export function CommerceWorkspace({
                 ? data.orders.filter((o) =>
                     ["DELIVERED", "CANCELLED"].includes(o.status),
                   )
-                : data.orders,
+                : section === "stops"
+                  ? data.orders.filter((o) =>
+                      data.pools.some(
+                        (p) => p.id === o.pool_id && p.status === "DISPATCHED",
+                      ),
+                    )
+                  : section === "pod"
+                    ? data.orders.filter(
+                        (o) => o.status === "FULFILLING" || Boolean(o.pod),
+                      )
+                    : data.orders,
         }}
         role={role}
       />
     );
   else if (section === "receipts") content = <Receipts data={data} />;
-  else if (["service-areas", "fleet"].includes(section))
-    content = <Zones {...common} />;
   else if (["settings", "profile"].includes(section))
     content = <Settings {...common} />;
   else if (
@@ -230,7 +249,7 @@ export function CommerceWorkspace({
   else content = <Overview {...common} role={role} />;
   return (
     <div className="space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-blue-100 bg-blue-50 px-4 py-3 text-xs text-blue-900">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-blue-100 bg-white px-4 py-3 text-xs text-slate-700">
         <span>
           <b>{isPreview ? "Demo businesses & catalog" : "Connected account"}</b>{" "}
           ·{" "}
@@ -240,11 +259,23 @@ export function CommerceWorkspace({
         </span>
         <button
           onClick={() => query.refetch()}
-          className="inline-flex items-center gap-2 font-semibold"
+          className="inline-flex items-center gap-2 rounded-md px-2 py-1 font-semibold text-blue-700 hover:bg-blue-50"
         >
-          <RefreshCw size={13} /> Refresh
+          <RefreshCw
+            size={13}
+            className={query.isFetching ? "animate-spin" : ""}
+          />{" "}
+          Refresh
         </button>
       </div>
+      {query.error && (
+        <p
+          role="alert"
+          className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900"
+        >
+          The latest refresh failed. Showing the last available workspace data.
+        </p>
+      )}
       {error && (
         <p
           role="alert"
@@ -269,7 +300,7 @@ export function CommerceWorkspace({
 function Overview({ data, role }: Common & { role: Role }) {
   return (
     <div className="space-y-6">
-      <section className="rounded-2xl bg-ink p-7 text-white">
+      <section className="rounded-2xl bg-gradient-to-br from-[#12253b] via-[#143a58] to-[#137d83] p-6 text-white shadow-panel md:p-8">
         <p className="text-xs font-bold uppercase tracking-widest text-blue-200">
           Your next delivery, together
         </p>
@@ -361,10 +392,21 @@ function ProductImage({ product }: { product: Product }) {
   );
 }
 
-function Catalog({ data, act, busy, seller }: Common & { seller: boolean }) {
+function Catalog({
+  data,
+  act,
+  busy,
+  seller,
+  pricingOnly = false,
+}: Common & { seller: boolean; pricingOnly?: boolean }) {
   const [search, setSearch] = useState("");
   const [selected, setSelected] = useState<Product | null>(null);
   const [editing, setEditing] = useState<Product | null>(null);
+  const editForm = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (selected || editing)
+      editForm.current?.scrollIntoView({ block: "start", behavior: "smooth" });
+  }, [selected, editing]);
   const [category, setCategory] = useState("");
   const [brand, setBrand] = useState("");
   const [unit, setUnit] = useState("");
@@ -413,13 +455,16 @@ function Catalog({ data, act, busy, seller }: Common & { seller: boolean }) {
       <div className="card flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 className="text-lg font-bold">
-            {seller
-              ? "Your supplier catalog"
-              : "Products delivered to your shop"}
+            {pricingOnly
+              ? "Volume pricing"
+              : seller
+                ? "Your supplier catalog"
+                : "Products delivered to your shop"}
           </h2>
           <p className="mt-1 text-sm text-slate-500">
-            Prices shown are supplier tiers. Final delivery allocation is
-            checked at clearing.
+            {pricingOnly
+              ? "Review and update your wholesale price tiers and negotiation floor."
+              : "Prices shown are supplier tiers. Final delivery allocation is checked at clearing."}
           </p>
         </div>
         <input
@@ -525,7 +570,7 @@ function Catalog({ data, act, busy, seller }: Common & { seller: boolean }) {
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
         {items.map((p) => (
           <article className="card" key={p.id}>
-            <ProductImage product={p} />
+            {!pricingOnly && <ProductImage product={p} />}
             <h3 className="font-bold">{p.title}</h3>
             <p className="mt-1 text-xs text-slate-500">
               {data.people.find((s) => s.id === p.seller_id)?.name ??
@@ -561,16 +606,30 @@ function Catalog({ data, act, busy, seller }: Common & { seller: boolean }) {
                 </div>
               ))}
             </div>
-            <p className="mb-4 text-xs text-slate-500">
-              {Object.entries(p.attributes)
-                .map(([k, v]) => `${k}: ${v}`)
-                .join(" · ")}
-            </p>
+            {pricingOnly && (
+              <p className="mb-4 text-xs text-slate-500">
+                Negotiation floor:{" "}
+                {p.negotiation_floor_minor != null
+                  ? money(p.negotiation_floor_minor, p.currency)
+                  : "No floor configured"}
+              </p>
+            )}
+            {!pricingOnly && (
+              <p className="mb-4 text-xs text-slate-500">
+                {Object.entries(p.attributes)
+                  .map(([k, v]) => `${k}: ${v}`)
+                  .join(" · ")}
+              </p>
+            )}
             <button
               className="btn-primary w-full"
               onClick={() => (seller ? setEditing(p) : setSelected(p))}
             >
-              {seller ? "Edit product & tiers" : "Prepare buying request"}
+              {pricingOnly
+                ? "Edit price tiers"
+                : seller
+                  ? "Edit product & tiers"
+                  : "Prepare buying request"}
             </button>
           </article>
         ))}
@@ -603,7 +662,7 @@ function Catalog({ data, act, busy, seller }: Common & { seller: boolean }) {
         <Empty text="No matching products in your delivery area." />
       )}
       {selected && (
-        <section className="card">
+        <section className="card scroll-mt-20" ref={editForm}>
           <div className="flex justify-between">
             <h3 className="text-lg font-bold">Request {selected.title}</h3>
             <button onClick={() => setSelected(null)}>Close</button>
@@ -617,15 +676,17 @@ function Catalog({ data, act, busy, seller }: Common & { seller: boolean }) {
           />
         </section>
       )}
-      {seller && (
-        <ProductForm
-          key={editing?.id ?? "new"}
-          data={data}
-          product={editing}
-          act={act}
-          busy={busy}
-          onDone={() => setEditing(null)}
-        />
+      {seller && (!pricingOnly || editing) && (
+        <div className="scroll-mt-20" ref={editForm}>
+          <ProductForm
+            key={editing?.id ?? "new"}
+            data={data}
+            product={editing}
+            act={act}
+            busy={busy}
+            onDone={() => setEditing(null)}
+          />
+        </div>
       )}
     </div>
   );
@@ -654,7 +715,9 @@ export function BuyingForm({
       z.seller_id === product.seller_id &&
       (z.currency ?? "USD") === product.currency,
   );
-  const tomorrow = new Date(Date.now() + 86400000).toISOString().slice(0, 10);
+  const [zoneId, setZoneId] = useState(zones[0]?.id ?? "");
+  const zone = zones.find((area) => area.id === zoneId) ?? zones[0];
+  const tomorrow = deliveryDate(1, zone?.timezone);
   const alternatives = data.products.filter(
     (p) =>
       p.id !== product.id &&
@@ -695,7 +758,13 @@ export function BuyingForm({
     <form onSubmit={submit} className="mt-5 grid gap-4 md:grid-cols-2">
       <label className="label">
         Delivery area
-        <select className="field" name="zone" required>
+        <select
+          className="field"
+          name="zone"
+          value={zone?.id ?? ""}
+          onChange={(event) => setZoneId(event.target.value)}
+          required
+        >
           {zones.map((z) => (
             <option key={z.id} value={z.id}>
               {z.name}
@@ -710,7 +779,7 @@ export function BuyingForm({
           type="date"
           name="date"
           defaultValue={initialDate ?? tomorrow}
-          min={new Date().toISOString().slice(0, 10)}
+          min={deliveryDate(0, zone?.timezone)}
           required
         />
       </label>
@@ -1218,18 +1287,40 @@ function Pools({
   );
 }
 
-function Orders({ data, act, busy, role }: Common & { role: Role }) {
+function Orders({
+  data,
+  act,
+  busy,
+  role,
+  section = "",
+}: Common & { role: Role; section?: string }) {
   if (!data.orders.length)
     return (
-      <Empty text="No approved orders yet. Buyers first review and approve their cleared pool allocation." />
+      <Empty
+        text={
+          section === "exceptions"
+            ? "No delivery or payment exceptions require attention."
+            : section === "completed"
+              ? "No completed deliveries yet."
+              : section === "stops"
+                ? "No active delivery routes assigned."
+                : section === "pod"
+                  ? "No deliveries ready for evidence collection."
+                  : "No approved orders yet. Buyers first review and approve their cleared pool allocation."
+        }
+      />
     );
   return (
     <div className="space-y-4">
-      {role === "DRIVER" && <DriverRoute data={data} />}
+      {role === "DRIVER" && ["", "stops"].includes(section) && (
+        <DriverRoute data={data} />
+      )}
       {data.orders
         .slice()
         .sort((a, b) => {
           if (role !== "DRIVER") return b.id.localeCompare(a.id);
+          if (section === "pod" && Boolean(a.pod) !== Boolean(b.pod))
+            return Number(Boolean(a.pod)) - Number(Boolean(b.pod));
           const pa = data.pools.find((p) => p.id === a.pool_id),
             pb = data.pools.find((p) => p.id === b.pool_id);
           return (
@@ -1890,115 +1981,6 @@ function ImportSheet({ act }: Common) {
   );
 }
 
-function Zones({ data, act, busy }: Common) {
-  const [error, setError] = useState("");
-  async function submit(e: FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    const f = new FormData(e.currentTarget);
-    try {
-      await act("/api/v1/seller/zones", {
-        name: f.get("name"),
-        polygon: JSON.parse(String(f.get("polygon"))),
-        depot: JSON.parse(String(f.get("depot"))),
-        base_freight_minor: Math.round(Number(f.get("base")) * 100),
-        stop_fee_minor: Math.round(Number(f.get("stop")) * 100),
-        min_weight_grams: Number(f.get("min")) * 1000,
-        max_weight_grams: Number(f.get("max")) * 1000,
-        max_volume_cm3: Number(f.get("volume")),
-      });
-      setError("");
-    } catch (e) {
-      setError(e instanceof Error ? e.message : "Invalid zone");
-    }
-  }
-  return (
-    <div className="space-y-5">
-      {data.zones
-        .filter((z) => z.seller_id === data.user.id)
-        .map((z) => (
-          <section className="card" key={z.id}>
-            <h3 className="font-bold">{z.name}</h3>
-            <p className="mt-2 text-sm text-slate-500">
-              Base run {money(z.base_freight_minor, z.currency)} +{" "}
-              {money(z.stop_fee_minor, z.currency)} / stop ·{" "}
-              {z.min_weight_grams / 1000}–{z.max_weight_grams / 1000} kg ·{" "}
-              {z.max_volume_cm3 / 1000000} m³
-            </p>
-            <svg
-              viewBox="0 0 400 160"
-              className="mt-4 h-40 w-full rounded-xl bg-blue-50"
-              role="img"
-              aria-label="Service area preview"
-            >
-              <polygon
-                points={z.polygon
-                  .map(([lon, lat]) => {
-                    const xs = z.polygon.map((p) => p[0]),
-                      ys = z.polygon.map((p) => p[1]);
-                    return `${30 + ((lon - Math.min(...xs)) / (Math.max(...xs) - Math.min(...xs) || 1)) * 340},${140 - ((lat - Math.min(...ys)) / (Math.max(...ys) - Math.min(...ys) || 1)) * 120}`;
-                  })
-                  .join(" ")}
-                fill="#bfdbfe"
-                stroke="#2563eb"
-                strokeWidth="2"
-              />
-            </svg>
-            <p className="mt-2 text-xs text-slate-500">
-              Longitude / latitude polygon. Boundary points are included.
-            </p>
-          </section>
-        ))}
-      <section className="card">
-        <h3 className="font-bold">Add a delivery area & vehicle constraints</h3>
-        <form onSubmit={submit} className="mt-4 grid gap-4 md:grid-cols-2">
-          {[
-            ["name", "Area name", "New delivery area"],
-            ["base", "Base route fee (USD)", "6"],
-            ["stop", "Per-stop fee (USD)", "1"],
-            ["min", "Minimum dispatch weight (kg)", "50"],
-            ["max", "Vehicle maximum weight (kg)", "200"],
-            ["volume", "Vehicle packed capacity (cm³)", "400000"],
-          ].map(([name, label, value]) => (
-            <label className="label" key={name}>
-              {label}
-              <input
-                name={name}
-                className="field"
-                defaultValue={value}
-                required
-              />
-            </label>
-          ))}
-          <label className="label">
-            Polygon coordinates [longitude, latitude]
-            <textarea
-              name="polygon"
-              className="field font-mono text-xs"
-              defaultValue="[[77.50,12.90],[77.70,12.90],[77.70,13.05],[77.50,13.05]]"
-              required
-            />
-          </label>
-          <label className="label">
-            Distributor depot [longitude, latitude]
-            <input
-              name="depot"
-              className="field font-mono text-xs"
-              defaultValue="[77.58,12.95]"
-              required
-            />
-          </label>
-          {error && (
-            <p className="text-sm text-red-800 md:col-span-2">{error}</p>
-          )}
-          <button className="btn-primary" disabled={busy}>
-            Save delivery configuration
-          </button>
-        </form>
-      </section>
-    </div>
-  );
-}
-
 function Settings({ data }: Common) {
   return <BusinessProfile user={data.user} />;
 }
@@ -2274,7 +2256,8 @@ function DriverRoute({ data }: { data: Workspace }) {
                 const o = data.orders.find(
                   (o) => o.request_id === rid && o.pool_id === p.id,
                 );
-                const buyer = data.people.find((b) => b.id === o?.buyer_id);
+                if (!o) return null;
+                const buyer = data.people.find((b) => b.id === o.buyer_id);
                 return (
                   <li
                     key={rid}

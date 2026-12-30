@@ -7,7 +7,12 @@ from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, status
 
-from app.modules.negotiation.agents import CatalogCandidate, CatalogSearchQuery, YieldPolicy, YieldTier
+from app.modules.negotiation.agents import (
+    CatalogCandidate,
+    CatalogSearchQuery,
+    YieldPolicy,
+    YieldTier,
+)
 from app.modules.negotiation.llm import (
     DeterministicNegotiationNarrator,
     GeminiNegotiationNarrator,

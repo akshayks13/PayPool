@@ -60,7 +60,7 @@ export function AppProviders({ children }: { children: ReactNode }) {
   const accept = (value: Session) => {
     setCsrf(value.csrf);
     setSession(value);
-    setActiveRole(value.user.roles[0]);
+    setActiveRole(value.user.roles[0] ?? null);
   };
   useEffect(() => {
     request<Session>("/api/v1/me")

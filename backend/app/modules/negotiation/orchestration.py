@@ -12,7 +12,7 @@ from enum import StrEnum
 from typing import Protocol
 from uuid import UUID, uuid4
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict
 
 from app.modules.negotiation.agents import (
     BuyerProcurementAgent,
@@ -20,11 +20,9 @@ from app.modules.negotiation.agents import (
     CatalogSearchQuery,
     DistributorYieldAgent,
     YieldPolicy,
-    YieldTier,
 )
 from app.modules.negotiation.llm import (
     NegotiationNarrationFacts,
-    NegotiationNarrative,
     NegotiationNarrator,
 )
 from app.modules.negotiation.procurement_schemas import ProcurementIntent

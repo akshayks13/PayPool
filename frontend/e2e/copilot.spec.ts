@@ -8,6 +8,20 @@ test("admin removes a role with confirmation and searches paginated audit events
   await page.getByRole("button", { name: "Sign in", exact: true }).click();
   await expect(page).not.toHaveURL(/login/);
   const session = await (await page.request.get("/api/v1/me")).json();
+  // The business profile test can rename this fixture in the shared browser database.
+  const workspace = await (await page.request.get("/api/v1/workspace")).json();
+  const buyer = workspace.people.find(
+    (person: { id: string }) => person.id === "buyer-a",
+  );
+  const countEvents = async (q: string) =>
+    (await (await page.request.get(`/api/v1/audit?q=${q}&limit=1`)).json())
+      .total as number;
+  const grantedBefore = await countEvents("ROLE_GRANTED");
+  const revokedBefore = await countEvents("ROLE_REVOKED");
+  const grantedTotal = grantedBefore + 23;
+  const grantedPages = Math.ceil(grantedTotal / 20);
+  const revokedTotal = revokedBefore + 1;
+  const revokedPages = Math.ceil(revokedTotal / 20);
   for (let i = 0; i < 22; i++) {
     const response = await page.request.post(
       "/api/v1/admin/users/buyer-a/roles",
@@ -22,41 +36,46 @@ test("admin removes a role with confirmation and searches paginated audit events
   page.once("dialog", (dialog) => dialog.accept());
   await page
     .getByRole("button", {
-      name: "Remove RETAILER from Ananya · GreenMart",
+      name: `Remove RETAILER from ${buyer.name}`,
       exact: true,
     })
     .click();
   await expect(
     page.getByRole("button", {
-      name: "Remove RETAILER from Ananya · GreenMart",
+      name: `Remove RETAILER from ${buyer.name}`,
       exact: true,
     }),
   ).toHaveCount(0);
   page.once("dialog", (dialog) => dialog.accept());
-  await page
-    .getByLabel("Grant role to Ananya · GreenMart")
-    .selectOption("RETAILER");
+  await page.getByLabel(`Grant role to ${buyer.name}`).selectOption("RETAILER");
   await expect(
     page.getByRole("button", {
-      name: "Remove RETAILER from Ananya · GreenMart",
+      name: `Remove RETAILER from ${buyer.name}`,
       exact: true,
     }),
   ).toBeVisible();
   await page.getByLabel("Search audit events").fill("ROLE_GRANTED");
   await expect(
-    page.getByText("23 events · Page 1 of 2", { exact: true }),
+    page.getByText(`${grantedTotal} events · Page 1 of ${grantedPages}`, {
+      exact: true,
+    }),
   ).toBeVisible();
   await page.getByRole("button", { name: "Next events" }).click();
   await expect(
-    page.getByText("23 events · Page 2 of 2", { exact: true }),
+    page.getByText(`${grantedTotal} events · Page 2 of ${grantedPages}`, {
+      exact: true,
+    }),
   ).toBeVisible();
   await page.getByLabel("Search audit events").fill("ROLE_REVOKED");
   await expect(
-    page.getByText("1 events · Page 1 of 1", { exact: true }),
+    page.getByText(`${revokedTotal} events · Page 1 of ${revokedPages}`, {
+      exact: true,
+    }),
   ).toBeVisible();
-  await expect(
-    page.getByRole("button", { name: "Next events" }),
-  ).toBeDisabled();
+  if (revokedPages === 1)
+    await expect(
+      page.getByRole("button", { name: "Next events" }),
+    ).toBeDisabled();
   await page.getByLabel("Search audit events").fill("no-such-audit-event");
   await expect(
     page.getByText("No matching activity.", { exact: true }),

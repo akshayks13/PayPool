@@ -26,9 +26,17 @@ export default function Onboarding() {
           {user?.roles.length ? (
             <Link
               className="btn-primary"
-              href={`/${user.roles[0].toLowerCase()}/settings`}
+              href={
+                user.roles[0] === "DRIVER"
+                  ? "/driver/profile"
+                  : user.roles[0] === "ADMIN"
+                    ? "/admin"
+                    : `/${user.roles[0].toLowerCase()}/settings`
+              }
             >
-              Complete business profile
+              {user.roles[0] === "ADMIN"
+                ? "Open workspace"
+                : "Complete business profile"}
             </Link>
           ) : !user ? (
             <Link href="/login" className="btn-primary">

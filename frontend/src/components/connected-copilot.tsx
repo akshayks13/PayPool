@@ -3,7 +3,12 @@ import Link from "next/link";
 import { FormEvent, useEffect, useState } from "react";
 import { Bot, Send, ShieldCheck } from "lucide-react";
 import { post, request as read } from "@/lib/http";
-import { money, type Product, type Workspace } from "@/lib/commerce";
+import {
+  deliveryDate,
+  money,
+  type Product,
+  type Workspace,
+} from "@/lib/commerce";
 import type { ProcurementIntent } from "@/lib/api";
 import { BuyingForm } from "@/components/commerce-workspace";
 
@@ -91,7 +96,7 @@ export function ConnectedCopilot({ data, act, busy }: Props) {
       active = false;
     };
   }, [data.user.id]);
-  const tomorrow = new Date(Date.now() + 86400000).toISOString().slice(0, 10);
+  const tomorrow = deliveryDate(1, data.zones[0]?.timezone);
   async function submit(e: FormEvent) {
     e.preventDefault();
     if (!draft.trim()) return;

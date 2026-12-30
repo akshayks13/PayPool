@@ -1,7 +1,7 @@
 """Local negotiation sandbox with Gemini intent extraction and fixed fixtures."""
 
-from decimal import Decimal
 import os
+from decimal import Decimal
 from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field
@@ -14,10 +14,17 @@ from app.modules.negotiation.agents import (
     YieldPolicy,
     YieldTier,
 )
+from app.modules.negotiation.llm import (
+    GeminiProcurementExtractor,
+    ProcurementIntentExtractor,
+)
 from app.modules.negotiation.procurement_parser import DeterministicProcurementParser
 from app.modules.negotiation.procurement_schemas import ProcurementParseRequest
-from app.modules.negotiation.llm import GeminiProcurementExtractor, ProcurementIntentExtractor
-from app.modules.negotiation.schemas import CreateOfferRequest, OfferResponse, OfferTerms
+from app.modules.negotiation.schemas import (
+    CreateOfferRequest,
+    OfferResponse,
+    OfferTerms,
+)
 from app.modules.negotiation.service import OfferService
 
 BUYER_ID = UUID("10000000-0000-0000-0000-000000000001")

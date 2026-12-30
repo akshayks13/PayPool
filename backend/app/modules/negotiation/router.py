@@ -3,7 +3,10 @@ from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 
-from app.modules.negotiation.repository import InMemoryOfferRepository, OfferNotFoundError
+from app.modules.negotiation.repository import (
+    InMemoryOfferRepository,
+    OfferNotFoundError,
+)
 from app.modules.negotiation.schemas import (
     AcceptanceRequest,
     CounterOfferRequest,

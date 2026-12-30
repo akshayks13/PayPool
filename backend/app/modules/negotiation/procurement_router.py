@@ -4,7 +4,10 @@ from fastapi import APIRouter, HTTPException, status
 
 from app.modules.negotiation.llm import GeminiProcurementExtractor, LLMUnavailableError
 from app.modules.negotiation.procurement_parser import DeterministicProcurementParser
-from app.modules.negotiation.procurement_schemas import ProcurementIntent, ProcurementParseRequest
+from app.modules.negotiation.procurement_schemas import (
+    ProcurementIntent,
+    ProcurementParseRequest,
+)
 
 router = APIRouter(prefix="/procurement", tags=["procurement"])
 
