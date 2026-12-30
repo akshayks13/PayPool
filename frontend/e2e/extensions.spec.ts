@@ -1,4 +1,5 @@
-import { test, expect, type Browser, type Page } from "@playwright/test";
+import type { Browser, Page } from "@playwright/test";
+import { test, expect } from "./fixtures";
 
 async function login(browser: Browser, account: RegExp) {
   const context = await browser.newContext();

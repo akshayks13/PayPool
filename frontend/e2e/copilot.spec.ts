@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test, expect } from "./fixtures";
 
 test("admin removes a role with confirmation and searches paginated audit events", async ({
   page,
