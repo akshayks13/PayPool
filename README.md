@@ -30,15 +30,15 @@ Captured from the current app using fictional demo businesses and simulated paym
 | [![Operations overview](docs/screenshots/admin-home.png)](docs/screenshots/admin-home.png) | [![Landing page](docs/screenshots/landing.png)](docs/screenshots/landing.png) |
 
 <details>
-<summary>Public pages (4 screens)</summary>
+<summary>Public pages (5 screens)</summary>
 
 | Sign in | Create account |
 | --- | --- |
 | [![Sign in](docs/screenshots/sign-in.png)](docs/screenshots/sign-in.png) | [![Create account](docs/screenshots/sign-up.png)](docs/screenshots/sign-up.png) |
 
-**Account onboarding**
-
-[![Account onboarding](docs/screenshots/onboarding.png)](docs/screenshots/onboarding.png)
+| Shared-order calculator | Account onboarding |
+| --- | --- |
+| [![Interactive wholesale calculator](docs/screenshots/landing-calculator.png)](docs/screenshots/landing-calculator.png) | [![Account onboarding](docs/screenshots/onboarding.png)](docs/screenshots/onboarding.png) |
 
 </details>
 
@@ -143,11 +143,12 @@ Captured from the current app using fictional demo businesses and simulated paym
 </details>
 
 <details>
-<summary>Mobile layout (2 screens)</summary>
+<summary>Mobile layout (3 screens)</summary>
 
 <p align="center">
-  <img src="docs/screenshots/mobile-retailer.png" alt="Mobile retailer dashboard" width="290" />
-  <img src="docs/screenshots/mobile-navigation.png" alt="Responsive navigation drawer" width="290" />
+  <img src="docs/screenshots/mobile-landing.png" alt="Mobile landing page" width="240" />
+  <img src="docs/screenshots/mobile-retailer.png" alt="Mobile retailer dashboard" width="240" />
+  <img src="docs/screenshots/mobile-navigation.png" alt="Responsive navigation drawer" width="240" />
 </p>
 
 </details>

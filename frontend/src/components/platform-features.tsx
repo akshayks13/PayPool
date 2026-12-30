@@ -90,11 +90,11 @@ function Negotiations({ data, features, act, busy, role }: FullProps) {
   const product = data.products.find((p) => p.id === buying?.product_id);
   return (
     <div className="space-y-5">
-      <section className="rounded-2xl bg-ink p-6 text-white">
+      <section className="rounded-xl border border-[#dce5e0] bg-[#edf3ef] p-5 text-ink">
         <h2 className="text-xl font-bold">
           Agree on the offer. Approve the final order.
         </h2>
-        <p className="mt-2 max-w-3xl text-sm leading-6 text-blue-100">
+        <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-600">
           Buyer and supplier exchange bounded terms here. Shared freight is
           calculated at clearing; an accepted offer never authorizes payment.
         </p>
@@ -685,21 +685,48 @@ function Stock({ data, features, act, busy }: FullProps) {
         .filter((p) => p.seller_id === data.user.id)
         .map((p) => (
           <article className="card" key={p.id}>
-            <div className="flex justify-between">
+            <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
                 <h3 className="font-bold">{p.title}</h3>
-                <p className="mt-2 text-sm text-slate-500">
-                  On hand {p.stock} · available {p.available_stock} {p.unit} ·
-                  reserved {p.stock - p.available_stock}
+                <p className="mt-1 text-xs text-slate-500">
+                  Stock availability · {p.unit}
                 </p>
               </div>
               <Badge value={p.active === false ? "ARCHIVED" : "ACTIVE"} />
+            </div>
+            <div className="mt-4 grid grid-cols-3 gap-2 rounded-lg border bg-slate-50 p-3 sm:gap-4">
+              <div>
+                <p className="text-xs text-slate-500">On hand</p>
+                <p className="mt-1 text-xl font-semibold tabular-nums text-ink">
+                  {p.stock}
+                </p>
+              </div>
+              <div>
+                <p className="text-xs text-slate-500">Available</p>
+                <p className="mt-1 text-xl font-semibold tabular-nums text-[#197456]">
+                  {p.available_stock}
+                </p>
+              </div>
+              <div>
+                <p className="text-xs text-slate-500">Reserved</p>
+                <p className="mt-1 text-xl font-semibold tabular-nums text-ink">
+                  {p.stock - p.available_stock}
+                </p>
+              </div>
+              <div className="col-span-3 h-1.5 overflow-hidden rounded-full bg-slate-200">
+                <div
+                  className="h-full rounded-full bg-[#339478]"
+                  style={{
+                    width: `${p.stock ? Math.min(100, Math.max(0, (p.available_stock / p.stock) * 100)) : 0}%`,
+                  }}
+                />
+              </div>
             </div>
             <form
               onSubmit={(e) => submit(e, p)}
               className="mt-4 flex flex-wrap items-end gap-3"
             >
-              <label className="label">
+              <label className="label w-full sm:w-36">
                 Stock adjustment
                 <input
                   name="delta"
@@ -709,7 +736,7 @@ function Stock({ data, features, act, busy }: FullProps) {
                   required
                 />
               </label>
-              <label className="label flex-1">
+              <label className="label min-w-0 basis-full sm:flex-1 sm:basis-[190px]">
                 Reason
                 <input
                   name="reason"

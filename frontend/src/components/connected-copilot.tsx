@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { FormEvent, useEffect, useState } from "react";
-import { Bot, Send, ShieldCheck } from "lucide-react";
+import { Bot, Send, ShieldCheck, Sparkles, CheckCircle2 } from "lucide-react";
 import { post, request as read } from "@/lib/http";
 import {
   deliveryDate,
@@ -164,18 +164,20 @@ export function ConnectedCopilot({ data, act, busy }: Props) {
     }
   }
   return (
-    <div className="grid gap-5 xl:grid-cols-[1.4fr_1fr]">
-      <section className="overflow-hidden rounded-2xl border bg-white shadow-panel">
-        <header className="flex items-center gap-3 bg-ink p-5 text-white">
-          <Bot size={24} />
+    <div className="grid min-w-0 items-start gap-5 xl:grid-cols-[1.3fr_1fr]">
+      <section className="overflow-hidden rounded-xl border bg-white shadow-panel">
+        <header className="flex items-center gap-3 border-b bg-white px-5 py-4">
+          <span className="grid h-10 w-10 place-items-center rounded-xl bg-blue-50 text-blue-700">
+            <Sparkles size={21} />
+          </span>
           <div>
-            <h2 className="font-bold">Buy with PayPool</h2>
-            <p className="text-xs text-blue-200">
+            <h2 className="font-semibold text-ink">Buying assistant</h2>
+            <p className="mt-1 text-xs text-slate-500">
               Your requirements. Your delivered-price limit.
             </p>
           </div>
         </header>
-        <div className="min-h-60 space-y-4 bg-slate-50 p-5">
+        <div className="min-h-60 space-y-4 bg-[#fafbfc] p-4 sm:p-5">
           {loading && <p role="status">Restoring your saved buying task…</p>}
           {restored && (
             <div className="rounded-xl border bg-blue-50 p-4 text-sm text-blue-900">
@@ -208,13 +210,13 @@ export function ConnectedCopilot({ data, act, busy }: Props) {
               ))}
             </details>
           )}
-          <p className="max-w-xl rounded-xl border bg-white p-4 text-sm leading-7">
+          <p className="max-w-xl rounded-xl rounded-tl-sm border bg-white p-4 text-[14px] leading-7 shadow-panel">
             Tell me the product, quantity, delivery date and the most you can
             pay including delivery. I’ll compare the supplier catalog and shared
             demand. You confirm the request before it joins a pool.
           </p>
           {message && (
-            <p className="ml-auto max-w-xl whitespace-pre-wrap rounded-xl bg-blue-700 p-4 text-sm text-white">
+            <p className="ml-auto max-w-[92%] whitespace-pre-wrap rounded-xl rounded-tr-sm border border-blue-100 bg-blue-50 p-4 text-sm leading-6 text-blue-900">
               {message}
             </p>
           )}
@@ -257,7 +259,7 @@ export function ConnectedCopilot({ data, act, busy }: Props) {
                   </p>
                 </details>
               )}
-              <p className="text-xs font-bold uppercase tracking-widest text-slate-400">
+              <p className="flex items-center gap-2 text-xs font-medium text-slate-500">
                 {result.engine === "gemini"
                   ? "Gemini-assisted interpretation · server-validated estimates"
                   : "Offline rules-based interpretation · no model call"}
@@ -298,7 +300,7 @@ export function ConnectedCopilot({ data, act, busy }: Props) {
             </>
           )}
         </div>
-        <form onSubmit={submit} className="border-t p-4">
+        <form onSubmit={submit} className="border-t bg-white p-4 sm:p-5">
           <label className="mb-3 flex items-center gap-3 text-sm font-semibold">
             Buying currency
             <select
@@ -325,7 +327,7 @@ export function ConnectedCopilot({ data, act, busy }: Props) {
           )}
           <button
             type="button"
-            className="mb-3 rounded-full bg-blue-50 px-3 py-2 text-left text-xs text-blue-800"
+            className="mb-3 rounded-lg border border-blue-100 bg-blue-50 px-3 py-2 text-left text-xs font-medium text-blue-800 hover:border-blue-300"
             disabled={thinking || loading || !conversation}
             onClick={() =>
               reset(
@@ -335,22 +337,22 @@ export function ConnectedCopilot({ data, act, busy }: Props) {
           >
             Try a shared rice order within $1.70/kg
           </button>
-          <div className="flex gap-2">
+          <div className="rounded-xl border bg-slate-50 p-2">
             <textarea
               aria-label="Buying request"
               value={draft}
               disabled={thinking || loading || !conversation}
               onChange={(e) => setDraft(e.target.value)}
-              className="field min-h-20"
+              className="field !mt-0 min-h-[92px] !border-0 !bg-transparent !shadow-none"
               placeholder="I need 30 kg rice by YYYY-MM-DD, landed price below USD 1.70/kg…"
               maxLength={1000}
             />
             <button
-              className="btn-primary mt-1"
+              className="btn-primary ml-auto mt-2 flex"
               disabled={thinking || loading || !conversation || !draft.trim()}
               aria-label="Compare supplier offers"
             >
-              <Send size={18} />
+              Compare offers <Send size={16} />
             </button>
           </div>
           <p className="mt-2 text-xs text-slate-500">
@@ -363,20 +365,37 @@ export function ConnectedCopilot({ data, act, busy }: Props) {
         </form>
       </section>
       <aside className="space-y-4">
+        {!!result?.candidates.length && (
+          <div className="flex items-center justify-between gap-2 px-1">
+            <div>
+              <h2 className="text-sm font-semibold text-ink">
+                Supplier estimates
+              </h2>
+              <p className="mt-1 text-xs text-slate-500">
+                Based on current catalog and demand
+              </p>
+            </div>
+            <span className="rounded-full border bg-white px-2.5 py-1 text-xs font-medium text-slate-600">
+              {result.candidates.length} matches
+            </span>
+          </div>
+        )}
         {result?.candidates.map((c) => (
           <article className="card" key={`${c.product_id}-${c.zone_id}`}>
             <div className="flex items-center gap-2 text-blue-700">
-              <ShieldCheck size={18} />
+              <span className="grid h-8 w-8 place-items-center rounded-lg bg-blue-50">
+                <ShieldCheck size={17} />
+              </span>
               <b className="text-sm">Supplier-backed estimate</b>
             </div>
             <h3 className="mt-4 font-bold">{c.title}</h3>
-            <p className="mt-3 text-2xl font-black">
+            <p className="mt-3 text-[32px] font-semibold leading-tight tracking-[-.055em] tabular-nums">
               {money(c.estimated_total_minor, c.currency)}
-              <span className="ml-2 text-xs font-normal text-slate-500">
+              <span className="mt-1 block text-xs font-normal leading-5 tracking-normal text-slate-500">
                 for {c.quantity} {c.unit}, including estimated freight
               </span>
             </p>
-            <p className="mt-2 text-sm text-slate-500">
+            <p className="mt-3 border-t pt-3 text-sm text-slate-500">
               Standalone estimate {money(c.standalone_total_minor, c.currency)}{" "}
               · {c.other_requests} existing matching requests
             </p>
@@ -447,12 +466,31 @@ export function ConnectedCopilot({ data, act, busy }: Props) {
         )}
         {!result && (
           <article className="card">
-            <h3 className="font-bold">The price limit includes delivery</h3>
+            <span className="grid h-11 w-11 place-items-center rounded-xl bg-[#e8f3ed] text-[#197456]">
+              <ShieldCheck size={24} />
+            </span>
+            <h3 className="mt-4 text-lg font-semibold">
+              The price limit includes delivery
+            </h3>
             <p className="mt-3 text-sm leading-7 text-slate-500">
               An attractive product price can become expensive after freight.
               PayPool checks the combined cost and asks for your approval on the
               final allocation.
             </p>
+            <div className="mt-5 space-y-3 border-t pt-4">
+              {[
+                "Catalog and stock checked",
+                "Shared freight included",
+                "Your explicit approval required",
+              ].map((label) => (
+                <p
+                  key={label}
+                  className="flex items-center gap-2 text-xs font-medium text-slate-600"
+                >
+                  <CheckCircle2 size={15} className="text-[#197456]" /> {label}
+                </p>
+              ))}
+            </div>
           </article>
         )}
       </aside>

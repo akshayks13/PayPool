@@ -4,6 +4,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useSession, type User } from "@/components/providers";
 import { request, post } from "@/lib/http";
+import { Building2, Mail, MapPin, ShieldCheck } from "lucide-react";
 
 export type Application = {
   id?: string;
@@ -87,119 +88,170 @@ export function BusinessProfile({ user }: { user: User }) {
   }
   return (
     <div className="space-y-5">
-      <section className="card max-w-3xl">
-        <h2 className="text-xl font-bold">Business & delivery profile</h2>
-        <p className="mt-2 text-sm text-slate-500">
-          Account login: {user.email}. Contact and delivery details below apply
-          to future agreements; approved orders retain their snapshots.
-        </p>
-        <form
-          className="mt-5 grid gap-4 md:grid-cols-2"
-          onChange={() => setDirty(true)}
-          onSubmit={save}
-        >
-          {(
-            [
-              ["name", "Business name", user.name, "text"],
+      <div className="grid items-start gap-5 xl:grid-cols-[1.55fr_1fr]">
+        <section className="card">
+          <h2 className="text-lg font-semibold">Business & delivery profile</h2>
+          <p className="mt-2 text-sm text-slate-500">
+            Account login: {user.email}. Contact and delivery details below
+            apply to future agreements; approved orders retain their snapshots.
+          </p>
+          <form
+            className="mt-5 grid gap-4 md:grid-cols-2"
+            onChange={() => setDirty(true)}
+            onSubmit={save}
+          >
+            {(
               [
-                "contact_email",
-                "Contact email",
-                user.contact_email ?? "",
-                "email",
-              ],
-              [
-                "contact_phone",
-                "Contact phone",
-                user.contact_phone ?? "",
-                "tel",
-              ],
-              [
-                "business_address",
-                "Delivery address",
-                user.business_address ?? "",
-                "text",
-              ],
-              ["city", "City", user.city ?? "", "text"],
-              ["postal_code", "Postal code", user.postal_code ?? "", "text"],
-              ["country", "Country", user.country ?? "", "text"],
-              [
-                "preferred_delivery_window",
-                "Preferred delivery window",
-                user.preferred_delivery_window ?? "",
-                "text",
-              ],
-            ] as const
-          ).map(([name, label, value, type]) => (
-            <label className="label" key={name}>
-              {label}
+                ["name", "Business name", user.name, "text"],
+                [
+                  "contact_email",
+                  "Contact email",
+                  user.contact_email ?? "",
+                  "email",
+                ],
+                [
+                  "contact_phone",
+                  "Contact phone",
+                  user.contact_phone ?? "",
+                  "tel",
+                ],
+                [
+                  "business_address",
+                  "Delivery address",
+                  user.business_address ?? "",
+                  "text",
+                ],
+                ["city", "City", user.city ?? "", "text"],
+                ["postal_code", "Postal code", user.postal_code ?? "", "text"],
+                ["country", "Country", user.country ?? "", "text"],
+                [
+                  "preferred_delivery_window",
+                  "Preferred delivery window",
+                  user.preferred_delivery_window ?? "",
+                  "text",
+                ],
+              ] as const
+            ).map(([name, label, value, type]) => (
+              <label className="label" key={name}>
+                {label}
+                <input
+                  className="field"
+                  name={name}
+                  type={type}
+                  defaultValue={value}
+                  maxLength={name === "business_address" ? 500 : 200}
+                  required={name === "name"}
+                />
+              </label>
+            ))}
+            <label className="label">
+              Longitude
               <input
                 className="field"
-                name={name}
-                type={type}
-                defaultValue={value}
-                maxLength={name === "business_address" ? 500 : 200}
-                required={name === "name"}
+                name="lon"
+                type="number"
+                step="any"
+                min="-180"
+                max="180"
+                required
+                defaultValue={user.location[0]}
               />
             </label>
-          ))}
-          <label className="label">
-            Longitude
-            <input
-              className="field"
-              name="lon"
-              type="number"
-              step="any"
-              min="-180"
-              max="180"
-              required
-              defaultValue={user.location[0]}
-            />
-          </label>
-          <label className="label">
-            Latitude
-            <input
-              className="field"
-              name="lat"
-              type="number"
-              step="any"
-              min="-90"
-              max="90"
-              required
-              defaultValue={user.location[1]}
-            />
-          </label>
-          <label className="label md:col-span-2">
-            Delivery instructions
-            <textarea
-              className="field"
-              name="delivery_instructions"
-              defaultValue={user.delivery_instructions ?? ""}
-              maxLength={500}
-            />
-          </label>
-          <label className="flex gap-2 text-sm md:col-span-2">
-            <input
-              type="checkbox"
-              name="notifications_in_app"
-              defaultChecked={user.notifications_in_app !== false}
-            />
-            Receive routine in-app updates
-          </label>
-          <p className="text-xs text-slate-500 md:col-span-2">
-            Payment, security and application-decision notifications remain
-            enabled. Delivery address changes are locked while buying requests
-            are active.
-          </p>
-          <button className="btn-primary" disabled={busy}>
-            Save profile
-          </button>
-          {message && (
-            <p role="status" className="text-sm md:col-span-2">
-              {message}
+            <label className="label">
+              Latitude
+              <input
+                className="field"
+                name="lat"
+                type="number"
+                step="any"
+                min="-90"
+                max="90"
+                required
+                defaultValue={user.location[1]}
+              />
+            </label>
+            <label className="label md:col-span-2">
+              Delivery instructions
+              <textarea
+                className="field"
+                name="delivery_instructions"
+                defaultValue={user.delivery_instructions ?? ""}
+                maxLength={500}
+              />
+            </label>
+            <label className="flex gap-2 text-sm md:col-span-2">
+              <input
+                type="checkbox"
+                name="notifications_in_app"
+                defaultChecked={user.notifications_in_app !== false}
+              />
+              Receive routine in-app updates
+            </label>
+            <p className="text-xs text-slate-500 md:col-span-2">
+              Payment, security and application-decision notifications remain
+              enabled. Delivery address changes are locked while buying requests
+              are active.
             </p>
-          )}
-        </form>
-      </section>
+            <button className="btn-primary" disabled={busy}>
+              Save profile
+            </button>
+            {message && (
+              <p role="status" className="text-sm md:col-span-2">
+                {message}
+              </p>
+            )}
+          </form>
+        </section>
+        <aside className="card">
+          <div className="flex items-center gap-3">
+            <span className="grid h-12 w-12 place-items-center rounded-xl bg-blue-50 text-blue-700">
+              <Building2 size={23} />
+            </span>
+            <div className="min-w-0">
+              <h3 className="truncate text-lg font-semibold" title={user.name}>
+                {user.name}
+              </h3>
+              <p className="mt-1 text-xs text-slate-500">
+                {user.roles.map((role) => role.toLowerCase()).join(" · ") ||
+                  "Account pending role"}
+              </p>
+            </div>
+          </div>
+          <div className="mt-5 space-y-4 border-t pt-5">
+            <div className="flex items-start gap-3">
+              <Mail className="mt-0.5 shrink-0 text-slate-400" size={17} />
+              <div className="min-w-0">
+                <p className="text-xs text-slate-500">Login email</p>
+                <p className="mt-1 break-all text-sm font-medium">
+                  {user.email}
+                </p>
+              </div>
+            </div>
+            <div className="flex items-start gap-3">
+              <MapPin className="mt-0.5 shrink-0 text-slate-400" size={17} />
+              <div>
+                <p className="text-xs text-slate-500">Delivery location</p>
+                <p className="mt-1 text-sm font-medium">
+                  {[user.city, user.country].filter(Boolean).join(", ") ||
+                    "Set your delivery address"}
+                </p>
+              </div>
+            </div>
+            <div className="flex items-start gap-3">
+              <ShieldCheck
+                className="mt-0.5 shrink-0 text-[#197456]"
+                size={17}
+              />
+              <div>
+                <p className="text-xs text-slate-500">Business verification</p>
+                <p className="mt-1 text-sm font-medium">
+                  {user.verified ? "Verified" : "Awaiting verification"}
+                </p>
+              </div>
+            </div>
+          </div>
+        </aside>
+      </div>
       <SellerApplicationPanel user={user} />
     </div>
   );
@@ -234,7 +286,7 @@ export function SellerApplicationPanel({ user }: { user: User }) {
     }
   }
   return (
-    <section className="card max-w-3xl">
+    <section className="card">
       <h2 className="text-xl font-bold">Supplier application</h2>
       <p className="mt-2 text-sm text-slate-500">
         Apply to sell through PayPool. An administrator reviews your business

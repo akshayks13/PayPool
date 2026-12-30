@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
+import { GeistSans } from "geist/font/sans";
 import "./globals.css";
 import { AppProviders } from "@/components/providers";
 
@@ -7,7 +8,7 @@ export const metadata: Metadata = {
   metadataBase: new URL("https://paypool-ai.vercel.app"),
   applicationName: "PayPool",
   title: {
-    default: "PayPool | Shared buying power for independent shops",
+    default: "PayPool — Wholesale buying, together",
     template: "%s | PayPool",
   },
   description:
@@ -42,7 +43,7 @@ export default function RootLayout({
   children,
 }: Readonly<{ children: ReactNode }>) {
   return (
-    <html lang="en">
+    <html lang="en" className={GeistSans.variable}>
       <body>
         <AppProviders>{children}</AppProviders>
       </body>

@@ -4,7 +4,18 @@ import Link from "next/link";
 import { FormEvent, ReactNode, useEffect, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
+  ArrowRight,
+  ArrowUpRight,
+  Bell,
+  CalendarDays,
   CheckCircle2,
+  ClipboardList,
+  Clock3,
+  Download,
+  FileSpreadsheet,
+  UploadCloud,
+  Inbox,
+  MapPin,
   Package,
   RefreshCw,
   ShieldCheck,
@@ -45,43 +56,69 @@ export function Badge({ value }: { value: string }) {
   const bad = /FAILED|EXCEPTION|RECONCILIATION|CANCEL|EXCLUDED|EXPIRED/.test(
     value,
   );
-  const good = /CAPTURED|MATCHED|COMPLETED|CLEARED|AUTHORIZED|DELIVERED/.test(
-    value,
-  );
+  const good = [
+    "CAPTURED",
+    "MATCHED",
+    "COMPLETED",
+    "CLEARED",
+    "AUTHORIZED",
+    "DELIVERED",
+    "ACTIVE",
+  ].includes(value);
+  const pending = /PENDING|AWAITING|CREATED|RETRY/.test(value);
+  const tone = bad
+    ? "bg-rose-50 text-rose-800"
+    : good
+      ? "bg-emerald-50 text-emerald-800"
+      : pending
+        ? "bg-amber-50 text-amber-900"
+        : "bg-blue-50 text-blue-800";
   return (
     <span
-      className={`inline-flex self-start items-center whitespace-nowrap rounded-full px-2.5 py-1 text-[11px] font-bold tracking-wide ${bad ? "bg-rose-50 text-rose-800" : good ? "bg-emerald-50 text-emerald-800" : "bg-blue-50 text-blue-800"}`}
+      className={`inline-flex max-w-full items-center gap-1.5 rounded-full px-2.5 py-1 text-[10px] font-semibold tracking-[.025em] ${tone}`}
     >
+      <span
+        className="h-1.5 w-1.5 shrink-0 rounded-full bg-current"
+        aria-hidden="true"
+      />
       {value.replaceAll("_", " ")}
     </span>
   );
 }
 function Empty({ text }: { text: string }) {
   return (
-    <div className="card py-12 text-center text-sm text-slate-500">{text}</div>
+    <div className="card flex flex-col items-center justify-center gap-3 !py-14 text-center text-sm text-slate-500">
+      <span className="grid h-12 w-12 place-items-center rounded-xl border bg-slate-50 text-slate-400">
+        <Inbox size={23} strokeWidth={1.6} />
+      </span>
+      <p className="max-w-sm leading-6">{text}</p>
+    </div>
   );
 }
 function Metric({
   title,
   value,
   icon,
+  detail,
 }: {
   title: string;
   value: string | number;
   icon: ReactNode;
+  detail?: string;
 }) {
   return (
-    <div className="card">
-      <div className="flex justify-between text-sm text-slate-500">
-        {title}
-        <span className="grid h-9 w-9 place-items-center rounded-xl bg-blue-50 text-blue-700">
+    <article className="card !p-4 sm:!p-5">
+      <div className="flex items-center justify-between gap-2">
+        <p className="text-[13px] font-medium text-slate-500">{title}</p>
+        <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg border bg-slate-50 text-blue-700">
           {icon}
         </span>
       </div>
-      <div className="mt-3 text-3xl font-bold tabular-nums text-ink">
+      <div className="mt-4 text-[34px] font-semibold leading-none tracking-[-.055em] text-ink tabular-nums">
         {value}
       </div>
-    </div>
+      {detail && <p className="mt-2 text-xs text-slate-500">{detail}</p>}
+    </article>
   );
 }
 
@@ -249,9 +286,15 @@ export function CommerceWorkspace({
   else content = <Overview {...common} role={role} />;
   return (
     <div className="space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-blue-100 bg-white px-4 py-3 text-xs text-slate-700">
-        <span>
-          <b>{isPreview ? "Demo businesses & catalog" : "Connected account"}</b>{" "}
+      <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+        <span className="flex flex-wrap items-center gap-1.5">
+          <span
+            className="h-1.5 w-1.5 rounded-full bg-[#2f9d77]"
+            aria-hidden="true"
+          />
+          <b className="font-medium text-slate-600">
+            {isPreview ? "Demo workspace" : "Connected account"}
+          </b>{" "}
           ·{" "}
           {paymentProvider === "demo"
             ? "Offline payment simulation — no money moves"
@@ -259,7 +302,7 @@ export function CommerceWorkspace({
         </span>
         <button
           onClick={() => query.refetch()}
-          className="inline-flex items-center gap-2 rounded-md px-2 py-1 font-semibold text-blue-700 hover:bg-blue-50"
+          className="inline-flex items-center gap-1.5 rounded-md px-2 py-1 font-medium text-slate-600 hover:bg-slate-100 hover:text-blue-700"
         >
           <RefreshCw
             size={13}
@@ -298,74 +341,301 @@ export function CommerceWorkspace({
 }
 
 function Overview({ data, role }: Common & { role: Role }) {
-  return (
-    <div className="space-y-6">
-      <section className="rounded-2xl bg-gradient-to-br from-[#12253b] via-[#143a58] to-[#137d83] p-6 text-white shadow-panel md:p-8">
-        <p className="text-xs font-bold uppercase tracking-widest text-blue-200">
-          Your next delivery, together
-        </p>
-        <h2 className="mt-3 text-2xl font-black">
-          {role === "RETAILER"
-            ? "Buy what your shop needs. Keep your price limit."
-            : role === "SELLER"
-              ? "Turn nearby demand into a viable delivery run."
-              : "Every agreement. Every payment. One clear record."}
-        </h2>
-        <p className="mt-3 max-w-2xl text-sm leading-7 text-slate-300">
-          Shared demand can unlock a supplier tier and spread delivery costs.
-          Every final allocation is checked against the buyer’s ceiling, then
-          explicitly approved.
-        </p>
-        <Link
-          className="btn-primary mt-5"
-          href={
-            role === "RETAILER"
-              ? "/retailer/procurement"
-              : role === "SELLER"
-                ? "/seller/pools"
-                : "/admin/operations"
+  const activePools = data.pools.filter((pool) =>
+    ["ACCUMULATING", "CLEARED", "DISPATCHED"].includes(pool.status),
+  );
+  const activeRequests = data.requests.filter(
+    (request) => request.status === "ACTIVE",
+  );
+  const authorized = data.orders.filter(
+    (order) => order.payment_status === "AUTHORIZED",
+  ).length;
+  const captured = data.orders.filter(
+    (order) => order.payment_status === "CAPTURED",
+  ).length;
+  const matched = data.receipts.filter(
+    (receipt) => receipt.status === "MATCHED",
+  ).length;
+  const pending = data.orders.filter((order) =>
+    ["NOT_STARTED", "CREATED"].includes(order.payment_status),
+  ).length;
+  const nextPool = activePools
+    .slice()
+    .sort((a, b) => a.dispatch_date.localeCompare(b.dispatch_date))[0];
+  const base = `/${role.toLowerCase()}`;
+  const poolsPath = role === "ADMIN" ? `${base}/operations` : `${base}/pools`;
+  const primary =
+    role === "RETAILER"
+      ? {
+          href: `${base}/procurement`,
+          label: "Create a buying request",
+          description:
+            "Find the products your shop needs and compare supplier-backed estimates.",
+        }
+      : role === "SELLER"
+        ? {
+            href: poolsPath,
+            label: "Open shared orders",
+            description:
+              "Turn nearby buying requests into approved delivery runs.",
           }
-        >
-          {role === "RETAILER"
-            ? "Create a buying request"
-            : "Open delivery pools"}
-        </Link>
+        : {
+            href: poolsPath,
+            label: "Review operations",
+            description:
+              "Monitor buying agreements, individual payments and delivery health.",
+          };
+  const title =
+    role === "ADMIN"
+      ? "Your operations at a glance"
+      : `Welcome, ${data.user.name.split(" · ")[0]}`;
+  const paymentGroups = [
+    { label: "Authorized", count: authorized, color: "bg-[#5b79d8]" },
+    { label: "Captured", count: captured, color: "bg-[#339478]" },
+    { label: "Awaiting checkout", count: pending, color: "bg-[#d9a44f]" },
+    {
+      label: "Other states",
+      count: data.orders.length - authorized - captured - pending,
+      color: "bg-slate-300",
+    },
+  ];
+  const recentPools = data.pools
+    .slice()
+    .sort((a, b) => b.dispatch_date.localeCompare(a.dispatch_date))
+    .slice(0, 5);
+  return (
+    <div className="space-y-5">
+      <section className="relative isolate overflow-hidden rounded-xl border border-[#dce5e0] bg-[#edf3ef] p-5 sm:p-6 lg:grid lg:grid-cols-[1fr_.64fr] lg:gap-8 lg:p-7">
+        <div
+          className="absolute -right-14 -top-24 -z-10 h-72 w-72 rounded-full border-[32px] border-white/40"
+          aria-hidden="true"
+        />
+        <div>
+          <h2 className="text-[25px] font-semibold leading-tight tracking-[-.045em] text-ink sm:text-[29px]">
+            {title}
+          </h2>
+          <p className="mt-2 max-w-lg text-sm leading-6 text-slate-600">
+            {primary.description}
+          </p>
+          <Link className="btn-primary mt-5" href={primary.href}>
+            {primary.label} <ArrowRight size={16} />
+          </Link>
+        </div>
+        <div className="mt-5 rounded-xl border border-[#dce5e0] bg-white/95 p-4 shadow-panel lg:mt-0 lg:self-center">
+          <div className="flex items-center gap-2 text-xs font-medium text-slate-500">
+            <CalendarDays size={15} className="text-[#29866b]" /> Next shared
+            delivery
+          </div>
+          {nextPool ? (
+            <>
+              <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+                <p className="font-semibold text-ink">
+                  {nextPool.zone_snapshot?.name ??
+                    data.zones.find((zone) => zone.id === nextPool.zone_id)
+                      ?.name ??
+                    "Shared delivery"}
+                </p>
+                <Badge value={nextPool.status} />
+              </div>
+              <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-500">
+                <span className="flex items-center gap-1.5">
+                  <CalendarDays size={14} /> {nextPool.dispatch_date}
+                </span>
+                <span className="flex items-center gap-1.5">
+                  <Users size={14} /> {nextPool.member_count} shops
+                </span>
+              </div>
+            </>
+          ) : (
+            <p className="mt-3 text-sm leading-6 text-slate-500">
+              Your next delivery will appear after a buying group becomes
+              active.
+            </p>
+          )}
+        </div>
       </section>
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-1 gap-3 min-[480px]:grid-cols-2 xl:grid-cols-4">
         <Metric
           title="Buying requests"
           value={data.requests.length}
-          icon={<Package size={17} />}
+          icon={<ClipboardList size={17} />}
+          detail={`${activeRequests.length} active requests`}
         />
         <Metric
           title="Active delivery pools"
-          value={
-            data.pools.filter((p) =>
-              ["ACCUMULATING", "CLEARED", "DISPATCHED"].includes(p.status),
-            ).length
-          }
+          value={activePools.length}
           icon={<Users size={17} />}
+          detail={`${activePools.filter((pool) => pool.status === "DISPATCHED").length} dispatched`}
         />
         <Metric
           title="Authorized orders"
-          value={
-            data.orders.filter((o) => o.payment_status === "AUTHORIZED").length
-          }
+          value={authorized}
           icon={<ShieldCheck size={17} />}
+          detail={`${pending} awaiting checkout`}
         />
         <Metric
           title="Matched receipts"
-          value={data.receipts.filter((r) => r.status === "MATCHED").length}
+          value={matched}
           icon={<CheckCircle2 size={17} />}
+          detail={`${data.receipts.length} receipt records`}
         />
       </div>
-      <Pools
-        data={data}
-        act={async () => {}}
-        busy={false}
-        role={role}
-        readOnly
-      />
+      <div className="grid min-w-0 gap-4 xl:grid-cols-[1.5fr_1fr]">
+        <section className="card !p-0">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b px-5 py-4">
+            <div>
+              <h3 className="font-semibold text-ink">Delivery runs</h3>
+              <p className="mt-1 text-xs text-slate-500">
+                Latest shared order activity
+              </p>
+            </div>
+            <Link
+              href={poolsPath}
+              className="inline-flex items-center gap-1 text-xs font-medium text-blue-700 hover:underline"
+            >
+              View all <ArrowUpRight size={13} />
+            </Link>
+          </div>
+          {recentPools.length ? (
+            <div className="overflow-x-auto">
+              <table className="w-full min-w-[510px] text-left text-sm">
+                <thead>
+                  <tr className="border-b">
+                    <th className="px-5 py-3 text-xs">Delivery area</th>
+                    <th className="px-3 py-3 text-xs">Date</th>
+                    <th className="px-3 py-3 text-xs">Shops</th>
+                    <th className="px-5 py-3 text-xs">Status</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {recentPools.map((pool) => (
+                    <tr className="border-b last:border-0" key={pool.id}>
+                      <td className="px-5 py-3.5">
+                        <span className="flex items-center gap-2 text-[13px] font-medium">
+                          <span className="grid h-7 w-7 shrink-0 place-items-center rounded-md bg-slate-100 text-slate-500">
+                            <MapPin size={14} />
+                          </span>
+                          {pool.zone_snapshot?.name ??
+                            data.zones.find((zone) => zone.id === pool.zone_id)
+                              ?.name ??
+                            "Shared delivery"}
+                        </span>
+                      </td>
+                      <td className="whitespace-nowrap px-3 py-4 text-[13px] text-slate-600">
+                        {pool.dispatch_date}
+                      </td>
+                      <td className="px-3 py-4 text-[13px] tabular-nums">
+                        {pool.member_count}
+                      </td>
+                      <td className="px-5 py-3.5">
+                        <Badge value={pool.status} />
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          ) : (
+            <div className="px-5 py-10 text-center text-sm text-slate-500">
+              No shared delivery runs yet.
+            </div>
+          )}
+        </section>
+        <section className="card">
+          <div className="flex items-start justify-between gap-3">
+            <div>
+              <h3 className="font-semibold text-ink">Payment activity</h3>
+              <p className="mt-1 text-xs text-slate-500">
+                Current state of approved orders
+              </p>
+            </div>
+            <span className="grid h-9 w-9 place-items-center rounded-lg bg-blue-50 text-blue-700">
+              <ShieldCheck size={18} />
+            </span>
+          </div>
+          <div className="mt-6 flex items-baseline gap-2">
+            <span className="text-[40px] font-semibold tracking-[-.06em] text-ink tabular-nums">
+              {data.orders.length}
+            </span>
+            <span className="text-sm text-slate-500">orders</span>
+          </div>
+          <div
+            className="mt-4 flex h-3 overflow-hidden rounded-full bg-slate-100"
+            role="img"
+            aria-label={paymentGroups
+              .map((group) => `${group.label}: ${group.count}`)
+              .join(", ")}
+          >
+            {paymentGroups
+              .filter((group) => group.count > 0)
+              .map((group) => (
+                <span
+                  key={group.label}
+                  className={`${group.color} border-r border-white/50`}
+                  style={{
+                    width: `${(group.count / Math.max(1, data.orders.length)) * 100}%`,
+                  }}
+                />
+              ))}
+          </div>
+          <div className="mt-5 space-y-3">
+            {paymentGroups.map((group) => (
+              <div
+                key={group.label}
+                className="flex items-center gap-2 text-[13px]"
+              >
+                <span className={`h-2.5 w-2.5 rounded-sm ${group.color}`} />
+                <span className="text-slate-600">{group.label}</span>
+                <span className="ml-auto font-semibold tabular-nums text-ink">
+                  {group.count}
+                </span>
+              </div>
+            ))}
+          </div>
+          <Link
+            href={role === "ADMIN" ? `${base}/integrations` : `${base}/orders`}
+            className="mt-5 flex items-center justify-between border-t pt-4 text-xs font-medium text-blue-700 hover:underline"
+          >
+            Review payment details <ArrowRight size={15} />
+          </Link>
+        </section>
+      </div>
+      <section className="card !p-0">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b px-5 py-4">
+          <div className="flex items-center gap-2">
+            <Bell size={17} className="text-slate-500" />
+            <h3 className="font-semibold text-ink">Recent updates</h3>
+          </div>
+          <Link
+            href={`${base}/notifications`}
+            className="inline-flex items-center gap-1 text-xs font-medium text-blue-700 hover:underline"
+          >
+            View messages <ArrowUpRight size={13} />
+          </Link>
+        </div>
+        {data.notifications.length ? (
+          data.notifications.slice(0, 3).map((message) => (
+            <div
+              className="flex flex-wrap items-center justify-between gap-2 border-b px-5 py-3 last:border-0"
+              key={message.id}
+            >
+              <div className="flex items-center gap-2">
+                <span
+                  className={`h-2 w-2 rounded-full ${message.read ? "bg-slate-300" : "bg-blue-500"}`}
+                />
+                <p className="text-[13px] font-medium capitalize text-slate-700">
+                  {message.action.replaceAll("_", " ").toLowerCase()}
+                </p>
+              </div>
+              <span className="text-xs text-slate-500">
+                {new Date(message.created_at).toLocaleString()}
+              </span>
+            </div>
+          ))
+        ) : (
+          <p className="px-5 py-5 text-sm text-slate-500">No recent updates.</p>
+        )}
+      </section>
     </div>
   );
 }
@@ -376,7 +646,7 @@ function ProductImage({ product }: { product: Product }) {
     setFailed(false);
   }, [product.image_url]);
   return (
-    <div className="mb-4 flex h-28 items-center justify-center rounded-xl bg-blue-50 text-blue-600">
+    <div className="relative mb-4 flex h-32 items-center justify-center overflow-hidden rounded-lg border border-slate-100 bg-[#f0f3f5] text-slate-500">
       {product.image_url && !failed ? (
         <img
           src={product.image_url}
@@ -386,7 +656,9 @@ function ProductImage({ product }: { product: Product }) {
           onError={() => setFailed(true)}
         />
       ) : (
-        <Package size={30} />
+        <span className="grid h-14 w-14 place-items-center rounded-2xl border border-slate-200 bg-white shadow-panel">
+          <Package size={27} strokeWidth={1.5} />
+        </span>
       )}
     </div>
   );
@@ -569,9 +841,11 @@ function Catalog({
       )}
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
         {items.map((p) => (
-          <article className="card" key={p.id}>
+          <article className="card flex flex-col" key={p.id}>
             {!pricingOnly && <ProductImage product={p} />}
-            <h3 className="font-bold">{p.title}</h3>
+            <h3 className="text-[16px] font-semibold leading-6 text-ink">
+              {p.title}
+            </h3>
             <p className="mt-1 text-xs text-slate-500">
               {data.people.find((s) => s.id === p.seller_id)?.name ??
                 p.seller_id}{" "}
@@ -622,7 +896,7 @@ function Catalog({
               </p>
             )}
             <button
-              className="btn-primary w-full"
+              className="btn-primary mt-auto w-full"
               onClick={() => (seller ? setEditing(p) : setSelected(p))}
             >
               {pricingOnly
@@ -978,10 +1252,10 @@ function Pools({
                     {p.example_label}
                   </p>
                 )}
-                <p className="text-xs font-bold uppercase tracking-wider text-blue-600">
+                <p className="text-[11px] font-medium text-slate-500">
                   Delivery run · version {p.version}
                 </p>
-                <h3 className="mt-1 text-xl font-black">
+                <h3 className="mt-1 text-xl font-semibold text-ink">
                   {p.zone_snapshot?.name ??
                     data.zones.find((z) => z.id === p.zone_id)?.name ??
                     "Shared delivery"}
@@ -1312,6 +1586,31 @@ function Orders({
     );
   return (
     <div className="space-y-4">
+      {role === "DRIVER" && !section && (
+        <div className="grid gap-3 sm:grid-cols-3">
+          <Metric
+            title="Assigned orders"
+            value={data.orders.length}
+            icon={<Truck size={17} />}
+          />
+          <Metric
+            title="Evidence pending"
+            value={
+              data.orders.filter(
+                (order) => order.status === "FULFILLING" && !order.pod,
+              ).length
+            }
+            icon={<Clock3 size={17} />}
+          />
+          <Metric
+            title="Completed deliveries"
+            value={
+              data.orders.filter((order) => order.status === "DELIVERED").length
+            }
+            icon={<CheckCircle2 size={17} />}
+          />
+        </div>
+      )}
       {role === "DRIVER" && ["", "stops"].includes(section) && (
         <DriverRoute data={data} />
       )}
@@ -1662,14 +1961,19 @@ function PodForm({
 
 function Receipts({ data }: { data: Workspace }) {
   return data.receipts.length ? (
-    <div className="space-y-4">
+    <div className="grid items-start gap-4 lg:grid-cols-2">
       {data.receipts.map((r) => (
         <article className="card" key={r.id}>
           <div className="flex justify-between">
-            <h3 className="font-bold">PayPool Smart Receipt</h3>
+            <h3 className="flex items-center gap-2 font-semibold text-ink">
+              <span className="grid h-8 w-8 place-items-center rounded-lg bg-blue-50 text-blue-700">
+                <ClipboardList size={17} />
+              </span>{" "}
+              PayPool Smart Receipt
+            </h3>
             <Badge value={r.status} />
           </div>
-          <p className="mt-3 text-2xl font-black">
+          <p className="mt-3 text-[30px] font-semibold tracking-[-.05em] tabular-nums">
             {money(r.order.total_minor, r.order.currency)}
           </p>
           <p className="mt-2 text-sm text-slate-500">
@@ -1901,6 +2205,7 @@ function ImportSheet({ act }: Common) {
     e.preventDefault();
     setBusy(true);
     setError("");
+    setPreview(null);
     try {
       setPreview(
         await request("/api/v1/seller/imports/preview", {
@@ -1915,69 +2220,140 @@ function ImportSheet({ act }: Common) {
     }
   }
   return (
-    <section className="card">
-      <h2 className="text-xl font-bold">
-        Review your product sheet before import
-      </h2>
-      <p className="mt-2 text-sm leading-6 text-slate-500">
-        CSV or XLSX, up to 2 MB / 1,000 rows. Columns: product_name, price,
-        stock, unit, currency, weight_grams, volume_cm3. Prices are major
-        currency units; USD is the default.
-      </p>
-      <form className="mt-5 flex flex-wrap gap-3" onSubmit={upload}>
-        <input
-          aria-label="Product spreadsheet"
-          type="file"
-          name="file"
-          accept=".csv,.xlsx"
-          required
-        />
-        <button className="btn-primary" disabled={busy}>
-          {busy ? "Reading…" : "Preview sheet"}
-        </button>
-      </form>
-      {error && (
-        <p role="alert" className="mt-4 text-red-800">
-          {error}
-        </p>
-      )}
-      {preview && (
-        <div className="mt-6">
-          <Badge value={preview.status} />
-          <p className="mt-3 font-bold">
-            {preview.products.length} valid products · {preview.errors.length}{" "}
-            rows need correction
+    <div className="grid items-start gap-5 xl:grid-cols-[1.35fr_.85fr]">
+      <section className="card">
+        <div className="flex items-center gap-3">
+          <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-blue-50 text-blue-700">
+            <FileSpreadsheet size={23} />
+          </span>
+          <div>
+            <h2 className="text-lg font-semibold">Import a product sheet</h2>
+            <p className="mt-1 text-xs text-slate-500">
+              Upload a spreadsheet and review the rows before saving.
+            </p>
+          </div>
+        </div>
+        <form
+          className="mt-5 rounded-xl border border-dashed border-slate-300 bg-slate-50/70 p-5"
+          onSubmit={upload}
+        >
+          <div className="mb-5 flex flex-col items-center text-center">
+            <span className="grid h-12 w-12 place-items-center rounded-xl border bg-white text-blue-700 shadow-panel">
+              <UploadCloud size={24} />
+            </span>
+            <p className="mt-3 text-sm font-semibold">
+              Choose a product spreadsheet
+            </p>
+            <p className="mt-1 text-xs text-slate-500">
+              CSV or XLSX · maximum 2 MB / 1,000 rows
+            </p>
+          </div>
+          <input
+            className="field !mt-0 w-full min-w-0 max-w-full file:mr-3 file:rounded-md file:border-0 file:bg-blue-50 file:px-3 file:py-1.5 file:text-xs file:font-medium file:text-blue-700 sm:flex-1"
+            aria-label="Product spreadsheet"
+            type="file"
+            name="file"
+            accept=".csv,.xlsx"
+            required
+            disabled={busy}
+            onChange={() => {
+              setPreview(null);
+              setError("");
+            }}
+          />
+          <button className="btn-primary mt-3 w-full" disabled={busy}>
+            {busy ? "Reading…" : "Preview sheet"}
+          </button>
+        </form>
+        {error && (
+          <p role="alert" className="mt-4 text-red-800">
+            {error}
           </p>
-          <div className="mt-3 max-h-64 overflow-auto rounded-xl bg-slate-50 p-4 text-sm">
-            {preview.products.map((p, i) => (
-              <p className="py-1" key={i}>
-                {p.title} · {p.stock} {p.unit} ·{" "}
-                {money(p.tiers[0].unit_price_minor, p.currency)}
-              </p>
-            ))}
-            {preview.errors.map((e) => (
-              <p className="py-1 text-red-800" key={e.row}>
-                Row {e.row}: {e.message}
-              </p>
+        )}
+        {preview && (
+          <div className="mt-6">
+            <Badge value={preview.status} />
+            <p className="mt-3 font-bold">
+              {preview.products.length} valid products · {preview.errors.length}{" "}
+              rows need correction
+            </p>
+            <div className="mt-3 max-h-64 overflow-auto rounded-xl bg-slate-50 p-4 text-sm">
+              {preview.products.map((p, i) => (
+                <p className="py-1" key={i}>
+                  {p.title} · {p.stock} {p.unit} ·{" "}
+                  {money(p.tiers[0].unit_price_minor, p.currency)}
+                </p>
+              ))}
+              {preview.errors.map((e) => (
+                <p className="py-1 text-red-800" key={e.row}>
+                  Row {e.row}: {e.message}
+                </p>
+              ))}
+            </div>
+            <button
+              className="btn-primary mt-4"
+              disabled={
+                preview.status === "IMPORTED" ||
+                !preview.products.length ||
+                busy
+              }
+              onClick={async () => {
+                try {
+                  await act(`/api/v1/seller/imports/${preview.id}/commit`);
+                  setPreview({ ...preview, status: "IMPORTED" });
+                } catch {}
+              }}
+            >
+              Confirm import of valid rows
+            </button>
+          </div>
+        )}
+      </section>
+      <aside className="card">
+        <div className="flex items-center gap-2">
+          <FileSpreadsheet size={19} className="text-slate-500" />
+          <h3 className="font-semibold">Spreadsheet format</h3>
+        </div>
+        <p className="mt-2 text-sm leading-6 text-slate-500">
+          Use one row per product. Enter prices in major currency units; USD is
+          the default.
+        </p>
+        <div className="mt-4 overflow-hidden rounded-lg border">
+          <div className="bg-slate-50 px-3 py-2 text-xs font-medium text-slate-600">
+            Column headers
+          </div>
+          <div className="divide-y text-[13px]">
+            {[
+              ["product_name", "Catalog title"],
+              ["price", "Unit price"],
+              ["stock", "Available units"],
+              ["unit", "Selling unit"],
+              ["currency", "Currency code"],
+              ["weight_grams", "Weight per unit"],
+              ["volume_cm3", "Volume per unit"],
+            ].map(([column, description]) => (
+              <div
+                key={column}
+                className="flex flex-wrap justify-between gap-1 px-3 py-2.5"
+              >
+                <code className="text-xs font-medium text-ink">{column}</code>
+                <span className="text-xs text-slate-500">{description}</span>
+              </div>
             ))}
           </div>
-          <button
-            className="btn-primary mt-4"
-            disabled={
-              preview.status === "IMPORTED" || !preview.products.length || busy
-            }
-            onClick={async () => {
-              try {
-                await act(`/api/v1/seller/imports/${preview.id}/commit`);
-                setPreview({ ...preview, status: "IMPORTED" });
-              } catch {}
-            }}
-          >
-            Confirm import of valid rows
-          </button>
         </div>
-      )}
-    </section>
+        <a
+          download="paypool-product-template.csv"
+          href="data:text/csv;charset=utf-8,product_name%2Cprice%2Cstock%2Cunit%2Ccurrency%2Cweight_grams%2Cvolume_cm3%0AExample%20rice%2C1.80%2C100%2Ckg%2CUSD%2C1000%2C1500%0A"
+          className="btn-secondary mt-4 w-full"
+        >
+          <Download size={16} /> Download CSV template
+        </a>
+        <p className="mt-2 text-xs leading-5 text-slate-500">
+          Replace the example row with your own catalog before uploading.
+        </p>
+      </aside>
+    </div>
   );
 }
 

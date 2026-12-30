@@ -10,6 +10,8 @@ import {
   CalendarDays,
   ChartNoAxesCombined,
   ChevronDown,
+  ChevronRight,
+  LogOut,
   ClipboardList,
   FileText,
   House,
@@ -66,6 +68,39 @@ const navIcons: Record<string, LucideIcon> = {
   audit: FileText,
   jobs: ClipboardList,
   environment: ChartNoAxesCombined,
+};
+
+const groupStarts: Record<Role, Record<string, string>> = {
+  RETAILER: {
+    procurement: "Buying",
+    orders: "Orders & payments",
+    notifications: "Account",
+  },
+  SELLER: {
+    catalog: "Catalog & inventory",
+    offers: "Sales & fulfillment",
+    notifications: "Account",
+  },
+  DRIVER: { stops: "Delivery", notifications: "Account" },
+  ADMIN: {
+    users: "Management",
+    integrations: "Operations",
+    notifications: "Account",
+  },
+};
+
+const pageDescriptions: Record<string, string> = {
+  procurement:
+    "Compare supplier offers using your product and delivered-price requirements.",
+  catalog: "Explore available products and wholesale price tiers.",
+  pools: "Review shared demand, delivery costs and exact group allocations.",
+  orders: "Track approved purchases, payment status and delivery evidence.",
+  receipts: "View and reconcile receipts for your orders.",
+  dispatch: "Review cleared runs and send authorized deliveries.",
+  pod: "Record delivery quantities, recipient acknowledgement and photo evidence.",
+  jobs: "Monitor scheduled work and recover failed events.",
+  integrations: "Monitor authorization, capture and payment activity.",
+  exceptions: "Review deliveries or payments that require attention.",
 };
 
 function isRole(value: string): value is Role {
@@ -131,57 +166,81 @@ export function PortalShell({
       )}
       <aside
         id="workspace-navigation"
-        className={`${sidebarOpen ? "flex" : "hidden"} fixed inset-y-0 z-40 w-64 max-w-[85vw] flex-col overflow-y-auto border-r border-white/10 bg-ink px-4 py-6 text-white lg:sticky lg:top-0 lg:flex lg:h-dvh lg:shrink-0`}
+        className={`${sidebarOpen ? "flex" : "hidden"} workspace-nav fixed inset-y-0 z-40 w-[252px] max-w-[88vw] flex-col overflow-y-auto border-r border-slate-200 bg-[#fbfcfd] px-3.5 py-5 lg:sticky lg:top-0 lg:flex lg:h-dvh lg:shrink-0`}
       >
         <div className="flex items-center justify-between gap-2 px-2">
           <Link href={base} aria-label="PayPool workspace">
-            <Brand onDark />
+            <Brand />
           </Link>
           <button
-            className="rounded-lg p-2 hover:bg-white/10 lg:hidden"
+            className="rounded-lg p-2 text-slate-500 hover:bg-slate-100 lg:hidden"
             onClick={() => setSidebarOpen(false)}
             aria-label="Close navigation"
           >
             <X size={20} />
           </button>
         </div>
-        <div className="mx-2 mt-6 flex items-center gap-3 rounded-xl border border-white/10 bg-white/5 p-3">
-          <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-teal-400/15 text-sm font-bold text-teal-200">
+        <div className="mx-0.5 mt-6 flex items-center gap-2.5 rounded-xl border bg-white px-3 py-3 shadow-panel">
+          <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-[#e9eef9] text-sm font-semibold text-blue-800">
             {(userName ?? "P").slice(0, 1).toUpperCase()}
           </span>
           <div className="min-w-0">
-            <p className="truncate text-sm font-semibold">
+            <p
+              className="truncate text-[13px] font-semibold text-ink"
+              title={userName ?? "PayPool"}
+            >
               {userName ?? "PayPool"}
             </p>
-            <p className="text-xs text-slate-400">
+            <p className="mt-0.5 text-[11px] text-slate-500">
               {roleLabel[role]} workspace
             </p>
           </div>
         </div>
-        <nav aria-label="Workspace" className="mt-6 flex-1 space-y-1">
+        <nav aria-label="Workspace" className="mt-5 flex-1 space-y-0.5">
           {navigation.map((entry) => {
             const Icon = navIcons[entry.segment] ?? House;
             const selected = entry.segment === section;
             return (
-              <Link
-                key={entry.segment}
-                onClick={() => setSidebarOpen(false)}
-                href={`${base}${entry.segment ? `/${entry.segment}` : ""}`}
-                aria-current={selected ? "page" : undefined}
-                className={`flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition ${selected ? "bg-blue-600 text-white shadow-sm" : "text-slate-300 hover:bg-white/10 hover:text-white"}`}
-              >
-                <Icon size={17} className="shrink-0" />
-                {entry.label}
-              </Link>
+              <div key={entry.segment}>
+                {groupStarts[role][entry.segment] && (
+                  <p className="mb-1 mt-4 px-3 text-[10px] font-semibold uppercase tracking-[.09em] text-slate-500">
+                    {groupStarts[role][entry.segment]}
+                  </p>
+                )}
+                <Link
+                  onClick={() => setSidebarOpen(false)}
+                  href={`${base}${entry.segment ? `/${entry.segment}` : ""}`}
+                  aria-current={selected ? "page" : undefined}
+                  className={`group relative flex items-center gap-2.5 rounded-lg px-3 py-2.5 text-[13px] transition ${selected ? "bg-[#e9eefb] font-semibold text-blue-800" : "font-medium text-slate-600 hover:bg-slate-100 hover:text-ink"}`}
+                >
+                  <Icon
+                    size={17}
+                    strokeWidth={selected ? 2 : 1.7}
+                    className={`shrink-0 ${selected ? "text-blue-700" : "text-slate-500"}`}
+                  />
+                  <span className="min-w-0 flex-1">{entry.label}</span>
+                  {selected && (
+                    <span
+                      className="h-1.5 w-1.5 rounded-full bg-blue-600"
+                      aria-hidden="true"
+                    />
+                  )}
+                </Link>
+              </div>
             );
           })}
         </nav>
-        <div className="mx-2 mt-5 border-t border-white/10 pt-4 text-xs text-slate-400">
-          PayPool · Shared buying power
+        <div className="mt-5 border-t px-2 pt-3">
+          <button
+            onClick={signOut}
+            className="flex w-full items-center gap-2.5 rounded-lg p-2 text-[13px] font-medium text-slate-500 hover:bg-slate-100 hover:text-ink"
+          >
+            <LogOut size={16} /> Sign out
+          </button>
         </div>
       </aside>
       <div className="min-w-0 flex-1">
-        <header className="sticky top-0 z-20 flex h-16 items-center justify-between gap-3 border-b border-slate-200/80 bg-white/95 px-4 backdrop-blur lg:px-8">
+        <header className="sticky top-0 z-20 flex h-[60px] items-center justify-between gap-3 border-b border-slate-200/80 bg-[#fbfcfd]/95 px-4 backdrop-blur lg:px-8">
           <div className="flex min-w-0 items-center gap-3">
             <button
               className="rounded-lg p-2 hover:bg-slate-100 lg:hidden"
@@ -192,8 +251,12 @@ export function PortalShell({
             >
               <Menu size={22} />
             </button>
-            <div className="truncate text-sm text-slate-500">
-              <span className="hidden sm:inline">{roleLabel[role]} / </span>
+            <div className="flex min-w-0 items-center gap-2 truncate text-[13px] text-slate-500">
+              <span className="hidden sm:inline">{roleLabel[role]}</span>
+              <ChevronRight
+                size={13}
+                className="hidden shrink-0 text-slate-400 sm:block"
+              />
               <span className="font-semibold text-slate-800">
                 {item?.label ?? "Page unavailable"}
               </span>
@@ -209,11 +272,14 @@ export function PortalShell({
             </Link>
             <div className="relative">
               <button
-                className="btn-secondary !py-2 text-sm"
+                className="flex min-h-9 items-center gap-2 rounded-lg border bg-white px-3 py-1.5 text-xs font-medium text-slate-700 shadow-panel hover:bg-slate-50"
                 aria-expanded={roleMenuOpen}
                 onClick={() => setRoleMenuOpen((value) => !value)}
               >
-                {roleLabel[role]} <ChevronDown size={15} />
+                <span className="grid h-5 w-5 place-items-center rounded-md bg-blue-50 text-[10px] font-semibold text-blue-700">
+                  {roleLabel[role][0]}
+                </span>{" "}
+                {roleLabel[role]} <ChevronDown size={14} />
               </button>
               {roleMenuOpen && (
                 <>
@@ -252,13 +318,20 @@ export function PortalShell({
             </div>
           </div>
         </header>
-        <main className="mx-auto max-w-[1440px] p-4 md:p-8">
+        <main className="mx-auto max-w-[1440px] p-4 md:px-8 md:py-7 xl:px-10">
           {item ? (
             <>
-              <div className="mb-6">
-                <h1 className="text-2xl font-bold tracking-tight text-ink md:text-3xl">
-                  {item.label}
+              <div className="mb-5">
+                <h1 className="text-[27px] font-semibold leading-tight tracking-[-.045em] text-ink md:text-[32px]">
+                  {!section && role !== "DRIVER" && role !== "ADMIN"
+                    ? "Overview"
+                    : item.label}
                 </h1>
+                {pageDescriptions[section] && (
+                  <p className="mt-1.5 max-w-3xl text-[13px] leading-5 text-slate-500">
+                    {pageDescriptions[section]}
+                  </p>
+                )}
               </div>
               <CommerceWorkspace
                 key={`${role}/${section}`}

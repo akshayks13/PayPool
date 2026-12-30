@@ -1,19 +1,29 @@
 import Image from "next/image";
 
+export function BrandMark({ className = "" }: { className?: string }) {
+  return (
+    <span className={`brand-mark ${className}`} aria-hidden="true">
+      <Image
+        src="/paypool-logo.png"
+        alt=""
+        width={2172}
+        height={724}
+        sizes="112px"
+        priority
+      />
+    </span>
+  );
+}
+
 export function Brand({ onDark = false }: { onDark?: boolean }) {
   return (
     <span
-      className={`inline-flex shrink-0 items-center ${onDark ? "rounded-xl bg-white px-3 py-1" : ""}`}
+      className={`inline-flex shrink-0 items-center gap-2 ${onDark ? "text-white" : "text-ink"}`}
     >
-      <Image
-        src="/paypool-logo.png"
-        alt="PayPool"
-        width={2172}
-        height={724}
-        sizes="(min-width: 1024px) 156px, 144px"
-        priority
-        className={onDark ? "h-10 w-auto" : "h-12 w-auto"}
-      />
+      <BrandMark />
+      <span className="text-[23px] font-semibold leading-none tracking-[-0.065em]">
+        PayPool
+      </span>
     </span>
   );
 }

@@ -186,12 +186,19 @@ test("map schedule, buyer-confirmed delivery, recurring requests and worker cont
   await buyers[0].goto("/retailer/orders");
   buyers[0].once("dialog", (d) => d.accept());
   await buyers[0]
+    .locator("article")
+    .filter({ hasText: orders[0].id })
     .getByRole("button", { name: "Confirm received goods & release payment" })
     .click();
-  const received = await buyers[0].request.get(
-    `/api/v1/orders/${orders[0].id}`,
-  );
-  expect((await received.json()).payment_status).toBe("CAPTURED");
+  // The confirmation and capture complete asynchronously after the button click.
+  await expect
+    .poll(async () => {
+      const received = await buyers[0].request.get(
+        `/api/v1/orders/${orders[0].id}`,
+      );
+      return (await received.json()).payment_status;
+    })
+    .toBe("CAPTURED");
   await buyers[0].goto("/retailer/receipts");
   const printable = await buyers[0].request.get(
     `/api/v1/orders/${orders[0].id}/receipt.html`,

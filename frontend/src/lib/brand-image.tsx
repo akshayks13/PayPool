@@ -18,8 +18,7 @@ export async function brandIcon(size: number) {
         display: "flex",
         position: "relative",
         overflow: "hidden",
-        background: "white",
-        borderRadius: size / 5,
+        background: "transparent",
       }}
     >
       <img
